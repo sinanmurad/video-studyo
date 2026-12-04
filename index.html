@@ -2,134 +2,321 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1110">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#121a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Stüdyo">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Video Stüdyosu</title>
+<title>Stüdyo</title>
 <style>
-:root{--bg:#0e1110;--card:#171b19;--line:#262c29;--txt:#e9eee9;--mut:#8d9a92;--acc:#7fd18b;--acc2:#2f5f37;--red:#ef7b6b;--r:14px}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 90px)}
-h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
-.row{display:flex;gap:8px;align-items:center}.sp{flex:1}.wrap{flex-wrap:wrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0}
-button,.btn{appearance:none;border:1px solid var(--line);background:#20262300;color:var(--txt);border-radius:11px;padding:10px 12px;font:inherit;cursor:pointer}
-button.pri{background:var(--acc);color:#0b130d;border-color:var(--acc);font-weight:700}
-button.sm{padding:6px 9px;font-size:13px}button:disabled{opacity:.45}
-.chip{display:inline-block;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--mut)}
-.chip.on{background:var(--acc2);color:var(--txt);border-color:var(--acc)}
-textarea,input,select{width:100%;background:#0f1312;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:10px;font:inherit}
-textarea{min-height:92px;resize:vertical}
-input[type=range]{accent-color:var(--acc);padding:10px 0;border:0;background:none}
-label{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg{display:flex;background:#0f1312;border:1px solid var(--line);border-radius:11px;padding:3px}
-.seg button{flex:1;border:0;padding:8px 6px;font-size:14px}.seg button.on{background:var(--acc2)}
-.muted{color:var(--mut);font-size:13px}.err{color:var(--red);font-size:13px}
-.imgs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
-.thumb{position:relative;width:70px;flex:0 0 70px}.thumb img{width:70px;height:110px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
-.thumb select{font-size:11px;padding:3px;margin-top:3px}.thumb .x{position:absolute;top:-6px;right:-6px;border-radius:99px;padding:0 7px;background:#000}
-.job{border-top:1px solid var(--line);padding:10px 0}.job:first-child{border-top:0}
-.job video,.job img{width:100%;max-height:70vh;border-radius:10px;background:#000;display:block}
-.st{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
-.st.running,.st.queued{color:#f0c96b}.st.completed{color:var(--acc)}.st.failed,.st.refunded{color:var(--red)}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,var(--bg) 30%)}
-.bar button{width:100%;padding:14px;font-size:16px}
-pre{white-space:pre-wrap;word-break:break-word;margin:0;font:13px/1.45 ui-monospace,Menlo,monospace;color:#cfe3d2}
+:root{
+  --night:#121a2e;      /* akşam göğü: zemin */
+  --dusk:#1b2742;       /* yüzeyler */
+  --dusk2:#24324f;      /* yükseltilmiş yüzey */
+  --line:#2e3d5e;
+  --lamp:#f2b45c;       /* yanan bahçe lambası: tek vurgu */
+  --lampsoft:#f2b45c26;
+  --sage:#9fb89a;       /* bitki: ikincil */
+  --paper:#eef0f5;      /* metin */
+  --mute:#8c98b3;
+  --warn:#ef8a73;
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --tabh: 64px;
+  --sb: env(safe-area-inset-bottom);
+  --st: env(safe-area-inset-top);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--night);color:var(--paper);font:16px/1.4 var(--sys);overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+textarea,input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.press{transition:transform .12s ease, opacity .12s}
+.press:active{transform:scale(.96);opacity:.85}
 .hidden{display:none!important}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--mut);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px}
-@keyframes s{to{transform:rotate(360deg)}}
-.toast{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;background:#24302a;border:1px solid var(--acc);padding:10px;border-radius:12px;z-index:9}
+
+/* ---------- ekran iskeleti ---------- */
+.screen{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(var(--st) + 14px) 18px calc(var(--tabh) + var(--sb) + 110px)}
+.title{font:700 34px/1.1 var(--round);letter-spacing:-.02em;margin:8px 0 2px}
+.sub{color:var(--mute);font-size:15px;margin:0 0 18px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--dusk);
+  font:600 14px var(--round);color:var(--paper);white-space:nowrap}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:0 0 10px var(--lamp)}
+
+/* ---------- sekme çubuğu ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;
+  padding:6px 8px calc(var(--sb) + 4px);height:calc(var(--tabh) + var(--sb));
+  background:rgba(18,26,46,.82);backdrop-filter:saturate(160%) blur(20px);-webkit-backdrop-filter:saturate(160%) blur(20px);
+  border-top:.5px solid var(--line)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font:600 11px var(--round)}
+.tab svg{width:26px;height:26px}
+.tab.on{color:var(--lamp)}
+
+/* ---------- üret ---------- */
+.composer{background:var(--dusk);border-radius:22px;padding:14px 14px 10px}
+.composer textarea{width:100%;min-height:96px;border:0;resize:none;background:transparent;color:var(--paper);
+  font:17px/1.45 var(--sys);padding:2px}
+.composer textarea::placeholder{color:#6f7c99}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1}
+.mode{display:flex;gap:8px;margin:0 0 12px}
+.seg{display:flex;background:var(--dusk);border-radius:12px;padding:3px;flex:1}
+.seg button{flex:1;padding:9px 6px;border-radius:9px;font:600 14px var(--round);color:var(--mute)}
+.seg button.on{background:var(--dusk2);color:var(--paper);box-shadow:0 1px 0 #ffffff10 inset}
+.packbtn{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--dusk);
+  font:600 14px var(--round);color:var(--mute)}
+.packbtn.on{background:#2c3a2f;color:#d9ead4;box-shadow:0 0 0 1px #9fb89a55 inset}
+.packbtn svg{width:18px;height:18px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.thumbs::-webkit-scrollbar{display:none}
+.th{position:relative;flex:0 0 64px}
+.th img{width:64px;height:96px;object-fit:cover;border-radius:12px;display:block}
+.th .role{position:absolute;left:4px;right:4px;bottom:4px;font:700 10px var(--round);text-align:center;padding:3px 0;
+  border-radius:7px;background:rgba(18,26,46,.85);color:var(--paper)}
+.th .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--dusk2);font-size:13px;line-height:22px}
+.addimg{flex:0 0 64px;height:96px;border-radius:12px;border:1.5px dashed var(--line);color:var(--mute);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 11px var(--round)}
+.addimg svg{width:22px;height:22px}
+.tools{display:flex;gap:8px;border-top:.5px solid var(--line);padding-top:10px}
+.tool{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:var(--dusk2);font:600 14px var(--round)}
+.tool svg{width:17px;height:17px}
+
+.opts{margin:18px 0 0}
+.optrow{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:.5px solid var(--line)}
+.optrow:last-child{border-bottom:0}
+.optlbl{color:var(--mute);font:600 15px var(--round)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:7px 11px;border-radius:99px;background:var(--dusk);font:600 14px var(--round);color:var(--mute);min-width:40px}
+.chip.on{background:var(--lamp);color:#2a1d07}
+.chip:disabled{opacity:.3}
+
+.parent{display:flex;align-items:center;gap:10px;background:var(--lampsoft);border-radius:14px;padding:10px 12px;margin:0 0 12px;
+  font:600 14px var(--round);color:var(--lamp)}
+
+.promptcard{margin:16px 0 0;background:var(--dusk);border-radius:18px;padding:14px}
+.promptcard h3{margin:0;font:700 18px var(--round)}
+.promptcard p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+.promptcard textarea{width:100%;min-height:150px;border:0;border-radius:12px;background:var(--night);color:#d7dcea;
+  font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
+.err{color:var(--warn);font-size:14px;margin:10px 2px 0}
+
+.cta{position:fixed;left:14px;right:14px;bottom:calc(var(--tabh) + var(--sb) + 10px);z-index:15;
+  display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:18px;
+  background:var(--lamp);color:#2a1d07;font:700 18px var(--round);box-shadow:0 10px 30px -8px #f2b45c88}
+.cta small{font:600 14px var(--round);opacity:.75}
+.cta:disabled{background:var(--dusk2);color:var(--mute);box-shadow:none}
+
+/* ---------- lambalar: üretim sırasında ---------- */
+.live{margin:18px 0 0;border-radius:20px;padding:16px;background:linear-gradient(180deg,#1f2c4b,#141d33)}
+.live h4{margin:0 0 2px;font:700 17px var(--round)}
+.live p{margin:0;color:var(--mute);font-size:14px}
+.lamps{display:flex;justify-content:space-between;align-items:flex-end;height:46px;margin:14px 4px 4px}
+.lampp{display:flex;flex-direction:column;align-items:center;gap:0}
+.lampp i{width:12px;height:12px;border-radius:50%;background:#33415f;transition:background .5s, box-shadow .5s}
+.lampp b{width:2px;height:26px;background:#33415f}
+.lampp.on i{background:var(--lamp);box-shadow:0 0 14px 4px #f2b45c88, 0 0 40px 10px #f2b45c22}
+@media (prefers-reduced-motion:reduce){.lampp i{transition:none}}
+
+/* ---------- galeri ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--dusk)}
+.card video,.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card .meta{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 9px;background:linear-gradient(transparent,rgba(10,14,26,.9));
+  font:600 13px var(--round)}
+.card .meta span{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.card .badge{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:99px;font:700 11px var(--round);background:rgba(18,26,46,.8)}
+.card .badge.run{color:var(--lamp)} .card .badge.bad{color:var(--warn)}
+.card .rate{position:absolute;top:8px;right:8px;font-size:14px}
+.card.pending{display:flex;align-items:center;justify-content:center}
+.empty{padding:60px 20px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--paper);font:700 20px var(--round);margin-bottom:6px}
+.more{display:block;margin:16px auto 0;padding:10px 18px;border-radius:99px;background:var(--dusk);font:600 14px var(--round)}
+
+/* ---------- izleyici ---------- */
+.viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
+.viewer video,.viewer img{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
+.vtop{position:absolute;top:calc(var(--st) + 8px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.vtop button{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vtop button svg{width:20px;height:20px}
+.vtitle{font:700 15px var(--round);text-shadow:0 1px 6px #000;max-width:60%;text-align:center}
+.vbar{padding:12px 10px calc(var(--sb) + 10px);background:#0b0f1a;display:flex;justify-content:space-around}
+.vact{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11px var(--round);color:#c7cee0;min-width:56px}
+.vact svg{width:24px;height:24px}
+.vact.on{color:var(--lamp)}
+.vprompt{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 92px);max-height:40vh;overflow:auto;z-index:2;
+  background:rgba(11,15,26,.88);border-radius:14px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;color:#d7dcea;-webkit-user-select:text;user-select:text}
+
+/* ---------- hesap ---------- */
+.balance{background:linear-gradient(160deg,#25335a,#17213a);border-radius:24px;padding:22px 20px;position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,#f2b45c44,transparent 65%)}
+.balance .n{font:800 46px/1 var(--round);letter-spacing:-.02em}
+.balance .u{color:var(--mute);font:600 15px var(--round);margin-top:4px}
+.balance .usd{color:var(--sage);font:600 14px var(--round);margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:15px;background:var(--dusk);font:700 16px var(--round);width:100%}
+.btn.lamp{background:var(--lamp);color:#2a1d07}
+.list{margin:22px 0 0}
+.list h5{margin:0 0 6px;color:var(--mute);font:600 13px var(--round)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:.5px solid var(--line)}
+.li .ic{width:34px;height:34px;border-radius:10px;background:var(--dusk);display:flex;align-items:center;justify-content:center;font-size:16px}
+.li .t{flex:1;font:600 15px var(--round)} .li .t span{display:block;color:var(--mute);font:500 13px var(--sys)}
+.li .v{font:700 16px var(--round)} .li .v.plus{color:var(--sage)}
+
+/* ---------- alt pencere ---------- */
+.dim{position:fixed;inset:0;z-index:50;background:rgba(5,8,16,.55);opacity:0;transition:opacity .2s}
+.dim.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:#1d2945;border-radius:24px 24px 0 0;
+  padding:8px 18px calc(var(--sb) + 18px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:#4a5a80;margin:0 auto 14px}
+.sheet h3{margin:0 0 4px;font:700 21px var(--round)}
+.sheet p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.sheet .opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-bottom:.5px solid var(--line);font:600 16px var(--round);text-align:left}
+.sheet .opt:last-of-type{border-bottom:0}
+.sheet textarea,.sheet input{width:100%;border:0;border-radius:14px;background:var(--night);color:var(--paper);font:16px var(--sys);padding:12px;margin:0 0 14px}
+.sheet .two{display:flex;gap:10px}
+@media (prefers-reduced-motion:reduce){.sheet,.dim{transition:none}}
+
+/* ---------- giriş ---------- */
+.login{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px calc(var(--sb) + 28px);
+  background:radial-gradient(120% 60% at 50% 0%, #2a3a63 0%, var(--night) 60%)}
+.login .sky{position:absolute;top:calc(var(--st) + 70px);left:0;right:0;text-align:center}
+.login .lamps{max-width:260px;margin:0 auto}
+.login h1{font:800 40px/1.05 var(--round);letter-spacing:-.02em;margin:26px 0 8px;text-align:center}
+.login .sky p{color:var(--mute);margin:0;text-align:center}
+.login input{width:100%;height:52px;border:0;border-radius:15px;background:var(--dusk);color:var(--paper);font:17px var(--sys);padding:0 16px;margin:0 0 10px}
+
+.toast{position:fixed;left:14px;right:14px;top:calc(var(--st) + 8px);z-index:60;padding:13px 16px;border-radius:16px;
+  background:rgba(36,50,79,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:600 15px var(--round);
+  transform:translateY(-140%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.toast.on{transform:none}
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast" role="status"></div>
 
 <!-- GİRİŞ -->
-<section id="login" class="hidden">
-  <div class="card" style="margin-top:20vh">
-    <h1>Video Stüdyosu</h1>
-    <p class="muted">Bahçem hesabınla giriş yap.</p>
-    <label>E-posta</label><input id="em" type="email" autocomplete="username">
-    <label>Şifre</label><input id="pw" type="password" autocomplete="current-password">
-    <div class="row" style="margin-top:12px"><button class="pri sp" id="btnLogin">Giriş</button></div>
-    <div id="loginErr" class="err"></div>
+<section id="login" class="login hidden">
+  <div class="sky">
+    <div class="lamps" id="loginLamps"></div>
+    <h1>Stüdyo</h1>
+    <p>Prompt'u yaz, videon gelsin.</p>
   </div>
+  <input id="em" type="email" placeholder="E-posta" autocomplete="username" inputmode="email">
+  <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password">
+  <button class="btn lamp press" id="btnLogin">Giriş yap</button>
+  <div id="loginErr" class="err" style="text-align:center"></div>
 </section>
 
-<!-- STÜDYO -->
-<section id="app" class="hidden">
-  <div class="row">
-    <h1>Stüdyo</h1><span class="sp"></span>
-    <span class="chip" id="bal">… kredi</span>
-    <button class="sm hidden" id="btnTopup">+ Yükle</button>
-    <button class="sm" id="btnOut" title="Çıkış">⎋</button>
+<!-- ÜRET -->
+<section id="tab-make" class="screen hidden">
+  <div class="head">
+    <div><div class="title" id="makeTitle">Yeni video</div></div>
+    <button class="pill press" id="balPill" data-go="account"><span class="dot"></span><span id="balTxt">…</span></button>
+  </div>
+  <p class="sub" id="makeSub">Ne görmek istediğini anlat, gerisini stüdyo halleder.</p>
+
+  <div id="parentBox" class="parent hidden">
+    <span class="grow" id="parentLbl"></span><button class="press" id="btnParentX" aria-label="İptal">✕</button>
   </div>
 
-  <div class="card">
-    <div class="seg" id="kindSeg">
-      <button data-k="video" class="on">Video</button>
-      <button data-k="image">Kare (görsel)</button>
-    </div>
-    <div id="parentBox" class="hidden" style="margin-top:10px">
-      <div class="row"><span class="chip on" id="parentLbl"></span><span class="sp"></span><button class="sm" id="btnParentX">İptal</button></div>
-    </div>
-    <div class="row wrap" id="packRow" style="margin-top:10px"></div>
+  <div class="mode" id="modeRow">
+    <div class="seg" id="kindSeg"><button data-k="video" class="on">Video</button><button data-k="image">Kare</button></div>
+    <button class="packbtn press hidden" id="packBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 8-7 0 5-3 8-8 7Z"/><path d="M12 14c0-3-2-5-6-5 0 4 2 6 6 5Z"/></svg>
+      <span id="packLbl">Bahçem</span>
+    </button>
+  </div>
 
-    <label>Ne istiyorsun? (Türkçe yaz)</label>
+  <div class="composer">
     <textarea id="ptr" placeholder="Örn: Havuz başı, çıplak topraktan akşam ışıklarına dönüşüm"></textarea>
-
-    <label>Görseller <span class="muted">(ilk kare / son kare / referans, en fazla 6)</span></label>
-    <div class="imgs" id="imgs"></div>
-    <div class="row"><button class="sm" id="btnAddImg">+ Görsel ekle</button><input id="file" type="file" accept="image/*" multiple class="hidden"></div>
-
-    <div id="videoOpts">
-      <div class="grid2">
-        <div><label>Model</label><select id="model"></select></div>
-        <div><label>Kalite</label><select id="res">
-          <option value="360p">360p taslak (ucuz)</option>
-          <option value="720p" selected>720p</option>
-          <option value="1080p">1080p</option>
-          <option value="4k">4K</option></select></div>
-        <div><label>Süre: <b id="durLbl">10</b> sn</label><input id="dur" type="range" min="3" max="15" value="10"></div>
-        <div><label>Oran</label><select id="asp"><option>9:16</option><option>16:9</option></select></div>
-      </div>
+    <div class="thumbs" id="imgs"></div>
+    <div class="tools">
+      <button class="tool press" id="btnDirect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+        Prompt'u hazırla</button>
+      <button class="tool press hidden" id="btnNewScn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg>
+        Senaryo öner</button>
     </div>
-    <div id="imageOpts" class="hidden">
-      <div class="grid2"><div><label>Oran</label><select id="aspI"><option>9:16</option><option>16:9</option><option>1:1</option></select></div></div>
-    </div>
-
-    <div class="row" style="margin-top:12px">
-      <button class="sp" id="btnDirect">✨ Prompt'u hazırla</button>
-      <button class="hidden" id="btnNewScn">🎲 Yeni senaryo</button>
-    </div>
-    <div id="dirBox" class="hidden" style="margin-top:10px">
-      <div class="row"><b id="dirTitle"></b></div>
-      <div class="muted" id="dirNote"></div>
-      <label>İngilizce prompt (istersen düzenle)</label>
-      <textarea id="pen" style="min-height:160px"></textarea>
-    </div>
-    <div id="formErr" class="err"></div>
   </div>
 
-  <div class="card">
-    <div class="row"><h2 class="sp" style="margin:0">Üretimler</h2><button class="sm" id="btnRefresh">↻</button></div>
-    <div id="jobs"></div>
-    <div class="row"><button class="sm sp hidden" id="btnMore">Daha eski</button></div>
+  <div class="opts" id="videoOpts">
+    <div class="optrow"><span class="optlbl">Süre</span><div class="chips" id="durChips"></div></div>
+    <div class="optrow"><span class="optlbl">Kalite</span><div class="chips" id="resChips"></div></div>
+    <div class="optrow"><span class="optlbl">Biçim</span><div class="chips" id="aspChips"></div></div>
+    <div class="optrow hidden" id="modelRow"><span class="optlbl">Model</span><div class="chips" id="modelChips"></div></div>
   </div>
 
-  <div class="card">
-    <h2>Kredi hareketleri</h2>
-    <div id="ledger" class="muted"></div>
-    <p class="muted">1 kredi ≈ $0.01 Google maliyeti. Hata olursa kredi otomatik iade edilir.</p>
+  <div class="promptcard hidden" id="dirBox">
+    <h3 id="dirTitle">Prompt hazır</h3>
+    <p id="dirNote"></p>
+    <textarea id="pen" spellcheck="false"></textarea>
   </div>
-
-  <div class="bar"><button class="pri" id="btnGo" disabled>Üret</button></div>
+  <div id="formErr" class="err"></div>
+  <div id="liveBox"></div>
 </section>
+
+<!-- GALERİ -->
+<section id="tab-gallery" class="screen hidden">
+  <div class="head"><div class="title">Galeri</div><button class="pill press" id="btnRefresh">Yenile</button></div>
+  <p class="sub">Ürettiğin her şey burada. Dokun, izle, devam ettir.</p>
+  <div class="grid" id="grid"></div>
+  <button class="more press hidden" id="btnMore">Daha eskiler</button>
+</section>
+
+<!-- HESAP -->
+<section id="tab-account" class="screen hidden">
+  <div class="title">Hesap</div>
+  <p class="sub" id="accMail"></p>
+  <div class="balance">
+    <div class="n" id="accBal">0</div>
+    <div class="u">kredi</div>
+    <div class="usd" id="accUsd"></div>
+  </div>
+  <div style="height:12px"></div>
+  <button class="btn lamp press hidden" id="btnTopup">Kredi yükle</button>
+  <div class="list"><h5>Hareketler</h5><div id="ledger"></div></div>
+  <div style="height:22px"></div>
+  <button class="btn press" id="btnOut">Çıkış yap</button>
+  <p class="sub" style="margin-top:14px;font-size:13px">1 kredi yaklaşık $0.01 üretim maliyetidir. Üretim başarısız olursa kredi otomatik geri yüklenir.</p>
+</section>
+
+<!-- ÜRET BUTONU + SEKMELER -->
+<button class="cta press hidden" id="btnGo" disabled>Prompt'u hazırla</button>
+<nav class="tabs hidden" id="tabs">
+  <button class="tab on" data-tab="make">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="6"/></svg>Üret</button>
+  <button class="tab" data-tab="gallery">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="11" rx="2"/><rect x="13.5" y="3" width="7.5" height="7" rx="2"/><rect x="3" y="17" width="7.5" height="4" rx="1.5"/><rect x="13.5" y="13" width="7.5" height="8" rx="2"/></svg>Galeri</button>
+  <button class="tab" data-tab="account">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Hesap</button>
+</nav>
+
+<!-- İZLEYİCİ -->
+<div id="viewer" class="viewer hidden">
+  <div class="vtop">
+    <button class="press" id="vClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="vtitle" id="vTitle"></div>
+    <button class="press" id="vInfo" aria-label="Prompt"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+  </div>
+  <div id="vMedia" style="flex:1;display:flex;min-height:0"></div>
+  <div id="vPrompt" class="vprompt hidden"></div>
+  <div class="vbar" id="vBar"></div>
+</div>
+
+<!-- ALT PENCERE -->
+<div id="dim" class="dim hidden"></div>
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -137,206 +324,281 @@ const SB_URL = "https://iyxygdinqnhzucltdjfr.supabase.co";
 const SB_KEY = "sb_publishable_uUmspMnVBErpkd2bx06J3w_97lvfSob"; // herkese açık anahtar; yetki sunucuda
 const sb = createClient(SB_URL, SB_KEY);
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const S = { me: null, kind: "video", pack: null, images: [], parent: null, combo: {}, title: "", jobs: [], polling: new Set() };
+const S = { me: null, tab: "make", kind: "video", pack: null, images: [], parent: null, combo: {}, title: "",
+  jobs: [], polling: new Set(), dur: 10, res: "720p", asp: "9:16", model: null, cost: null, live: null };
+
 const HATA = {
-  yetersiz_kredi: "Kredi yetmiyor.", erisim_yok: "Bu hesabın stüdyo erişimi yok.", giris_gerekli: "Tekrar giriş yap.",
-  model_kapali: "Bu model kapalı.", toplam_sure_asildi: "Toplam 30 sn sınırı aşılıyor.", onceki_video_yok: "Önceki video bulunamadı.",
-  dosya_yetkisiz: "Görsel izni yok.", prompt_gecersiz: "Önce prompt'u hazırla.", openrouter_anahtar_yok: "OpenRouter anahtarı henüz eklenmedi.",
+  yetersiz_kredi: "Kredi yetmiyor. Hesap sekmesinden yükleyebilirsin.", erisim_yok: "Bu hesabın stüdyo erişimi yok.",
+  giris_gerekli: "Oturum düştü, tekrar giriş yap.", model_kapali: "Bu model şu an kapalı.",
+  toplam_sure_asildi: "Toplam süre 30 saniyeyi geçiyor. Daha kısa bir devam seç.", onceki_video_yok: "Önceki video bulunamadı.",
+  dosya_yetkisiz: "Bu görseli kullanma izni yok.", prompt_gecersiz: "Önce prompt'u hazırla.",
+  openrouter_anahtar_yok: "Bu model için anahtar henüz eklenmedi.", yonetmen: "Prompt hazırlanamadı, tekrar dene.",
 };
 const hata = (e) => { const k = String(e?.message ?? e); for (const h in HATA) if (k.includes(h)) return HATA[h]; return k.replace(/^saglayici: /, "Sağlayıcı: "); };
-function toast(t, ms = 2600) { const el = $("toast"); el.textContent = t; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), ms); }
+function toast(t, ms = 2600) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), ms); }
+function tik() { try { navigator.vibrate?.(8); } catch {} }
 
 async function api(action, body = {}) {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { show("login"); throw new Error("giris_gerekli"); }
+  if (!session) { showLogin(); throw new Error("giris_gerekli"); }
   const istek = () => fetch(`${SB_URL}/functions/v1/vs-api`, {
     method: "POST",
     headers: { Authorization: `Bearer ${session.access_token}`, apikey: SB_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ action, ...body }),
   });
-  // Mobil ağda bağlantı koparsa ("Load failed") bir kez daha dene. Üretim (create) tekrarlanmaz: çift harcama olmasın.
+  // Mobil ağda bağlantı koparsa bir kez daha dene. Üretim (create) tekrarlanmaz: çift harcama olmasın.
   let r;
   try { r = await istek(); }
-  catch (e) {
-    if (action === "create") throw new Error("Bağlantı koptu. Üretimler listesini yenileyip kontrol et, sonra tekrar dene.");
+  catch {
+    if (action === "create") throw new Error("Bağlantı koptu. Galeri'yi yenileyip kontrol et, sonra tekrar dene.");
     await new Promise((ok) => setTimeout(ok, 1200));
     try { r = await istek(); } catch { throw new Error("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene."); }
   }
-  const j = await r.json().catch(() => ({ error: "sunucu_cevap_vermedi" }));
+  const j = await r.json().catch(() => ({ error: "Sunucu cevap vermedi." }));
   if (!r.ok || j?.error) throw new Error(j.error ?? r.status);
   return j;
 }
-function show(id) { for (const s of ["login", "app"]) $(s).classList.toggle("hidden", s !== id); }
+
+// ------------------------------------------------ lambalar (imza an)
+function lampsHTML(n = 7) { return Array.from({ length: n }, () => `<div class="lampp"><i></i><b></b></div>`).join(""); }
+function lightUp(el, k) { el.querySelectorAll(".lampp").forEach((l, i) => l.classList.toggle("on", i < k)); }
+$("loginLamps").innerHTML = lampsHTML(7);
+(() => { let k = 0; const el = $("loginLamps"); const t = setInterval(() => { lightUp(el, ++k); if (k >= 7) clearInterval(t); }, 260); })();
+
+// ------------------------------------------------ gezinme
+function showLogin() {
+  for (const id of ["tab-make", "tab-gallery", "tab-account", "tabs", "btnGo"]) $(id).classList.add("hidden");
+  $("login").classList.remove("hidden");
+}
+function go(tab) {
+  S.tab = tab; tik();
+  $("login").classList.add("hidden"); $("tabs").classList.remove("hidden");
+  for (const t of ["make", "gallery", "account"]) $("tab-" + t).classList.toggle("hidden", t !== tab);
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  $("btnGo").classList.toggle("hidden", tab !== "make");
+  if (tab === "gallery") renderGrid();
+  if (tab === "account") renderAccount();
+}
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => go(b.dataset.tab));
+$("balPill").onclick = () => go("account");
 
 // ------------------------------------------------ giriş
 $("btnLogin").onclick = async () => {
   $("loginErr").textContent = "";
+  const b = $("btnLogin"); b.innerHTML = '<span class="spin"></span>';
   const { error } = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
-  if (error) { $("loginErr").textContent = error.message; return; }
+  b.textContent = "Giriş yap";
+  if (error) { $("loginErr").textContent = "E-posta ya da şifre yanlış."; return; }
   boot();
 };
-$("btnOut").onclick = async () => { await sb.auth.signOut(); show("login"); };
+$("btnOut").onclick = () => sheet(`<h3>Çıkış yapılsın mı?</h3><p>Üretimlerin silinmez, tekrar girince burada olur.</p>
+  <div class="two"><button class="btn press" data-x>Vazgeç</button><button class="btn lamp press" id="sOut">Çıkış yap</button></div>`,
+  (b) => b.querySelector("#sOut").onclick = async () => { closeSheet(); await sb.auth.signOut(); showLogin(); });
 
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return show("login");
-  try { S.me = await api("me"); } catch (e) { show("login"); $("loginErr").textContent = hata(e); return; }
-  show("app");
-  renderMe();
-  syncForm();
+  if (!session) return showLogin();
+  try { S.me = await api("me"); } catch (e) { showLogin(); $("loginErr").textContent = hata(e); return; }
+  S.email = session.user.email;
+  const vids = S.me.models.filter((x) => x.kind === "video");
+  S.model = vids[0]?.id ?? null;
+  renderMe(); renderOpts(); renderImgs();
+  go("make");
   loadJobs();
 }
 
 function renderMe() {
   const m = S.me;
-  $("bal").textContent = `${m.account.balance} kredi`;
-  $("btnTopup").classList.toggle("hidden", m.account.role !== "owner");
-  const vids = m.models.filter((x) => x.kind === "video");
-  $("model").innerHTML = vids.map((x) => `<option value="${x.id}">${x.label}</option>`).join("");
-  $("packRow").innerHTML = (m.packs ?? []).map((p) => `<span class="chip ${S.pack === p.id ? "on" : ""}" data-p="${p.id}">🌿 ${p.title} modu</span>`).join("");
-  $("packRow").querySelectorAll("[data-p]").forEach((el) => el.onclick = () => { S.pack = S.pack === el.dataset.p ? null : el.dataset.p; renderMe(); syncForm(); });
+  $("balTxt").textContent = `${m.account.balance}`;
+  const pk = (m.packs ?? [])[0];
+  $("packBtn").classList.toggle("hidden", !pk);
+  if (pk) { $("packLbl").textContent = pk.title.replace(/ Peyzaj$/, ""); $("packBtn").classList.toggle("on", S.pack === pk.id); }
   $("btnNewScn").classList.toggle("hidden", !S.pack);
-  $("ledger").innerHTML = (m.ledger ?? []).map((l) => `<div class="row"><span>${{ topup: "Yükleme", reserve: "Üretim", refund: "İade", adjust: "Düzeltme" }[l.kind]}</span><span class="sp"></span><b style="color:${l.delta > 0 ? "var(--acc)" : "var(--txt)"}">${l.delta > 0 ? "+" : ""}${l.delta}</b><span class="muted" style="margin-left:8px">${new Date(l.created_at).toLocaleDateString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>`).join("") || "Henüz hareket yok.";
+  $("btnTopup").classList.toggle("hidden", m.account.role !== "owner");
 }
+$("packBtn").onclick = () => { tik(); const pk = S.me.packs[0]; S.pack = S.pack ? null : pk.id; renderMe();
+  toast(S.pack ? "Bahçem modu açık: senin kuralların ve senaryo bankan devrede." : "Bahçem modu kapalı."); };
 
-$("btnTopup").onclick = async () => {
-  const v = prompt("Kaç kredi yükleyelim? (100 kredi ≈ $1)", "500");
-  if (!v) return;
-  const { data, error } = await sb.rpc("vs_topup", { p_amount: parseInt(v, 10), p_note: "Elle yükleme" });
-  if (error) return toast(hata(error));
-  toast(`Yeni bakiye: ${data}`); S.me = await api("me"); renderMe();
-};
-
-// ------------------------------------------------ form
-document.querySelectorAll("#kindSeg button").forEach((b) => b.onclick = () => {
-  if (S.parent) return;
-  S.kind = b.dataset.k;
-  document.querySelectorAll("#kindSeg button").forEach((x) => x.classList.toggle("on", x === b));
-  syncForm();
-});
-$("dur").oninput = () => { $("durLbl").textContent = $("dur").value; quote(); };
-for (const id of ["res", "model", "asp"]) $(id).onchange = () => { syncForm(); };
-$("pen").oninput = () => syncGo();
-
-function videoKind() { return S.parent ? S.parent.kind : "video"; }
-function syncForm() {
+// ------------------------------------------------ seçenekler
+function caps() { return S.me?.models.find((x) => x.id === S.model)?.caps ?? {}; }
+function maxDur() {
+  const c = caps(); const two = S.images.filter((i) => i.role === "first" || i.role === "last").length === 2;
+  return (S.parent?.kind === "extend" || two) ? (c.max_sec_keyframes ?? 10) : (c.max_sec ?? 15);
+}
+function chips(el, items, cur, on) {
+  $(el).innerHTML = items.map((x) => `<button class="chip press${x.v === cur ? " on" : ""}" data-v="${x.v}"${x.off ? " disabled" : ""}>${x.t}</button>`).join("");
+  $(el).querySelectorAll("button").forEach((b) => b.onclick = () => { tik(); on(b.dataset.v); });
+}
+function renderOpts() {
   const isImg = S.kind === "image" && !S.parent;
   $("videoOpts").classList.toggle("hidden", isImg);
-  $("imageOpts").classList.toggle("hidden", !isImg);
-  const m = S.me?.models.find((x) => x.id === $("model").value);
-  const caps = m?.caps ?? {};
-  const two = S.images.filter((i) => i.role === "first" || i.role === "last").length === 2;
-  const vk = videoKind();
-  const max = vk === "extend" || two ? (caps.max_sec_keyframes ?? 10) : (caps.max_sec ?? 15);
-  $("dur").max = max; $("dur").min = caps.min_sec ?? 3;
-  if (+$("dur").value > max) $("dur").value = max;
-  $("durLbl").textContent = $("dur").value;
-  $("dur").disabled = vk === "edit";
-  $("asp").disabled = !!S.parent;
-  $("res").querySelectorAll("option").forEach((o) => o.disabled = caps.resolutions ? !caps.resolutions.includes(o.value) : false);
+  const mx = maxDur(), mn = caps().min_sec ?? 3;
+  if (S.dur > mx) S.dur = mx;
+  const durs = [3, 5, 8, 10, 15].filter((d) => d >= mn);
+  chips("durChips", durs.map((d) => ({ v: String(d), t: d + " sn", off: d > mx || S.parent?.kind === "edit" })), String(S.dur), (v) => { S.dur = +v; renderOpts(); });
+  const rs = caps().resolutions ?? ["360p", "720p", "1080p"];
+  chips("resChips", [{ v: "360p", t: "Taslak" }, { v: "720p", t: "HD" }, { v: "1080p", t: "Full HD" }].map((x) => ({ ...x, off: !rs.includes(x.v) })), S.res, (v) => { S.res = v; renderOpts(); });
+  chips("aspChips", [{ v: "9:16", t: "Dikey" }, { v: "16:9", t: "Yatay" }].map((x) => ({ ...x, off: !!S.parent })), S.asp, (v) => { S.asp = v; renderOpts(); });
+  const vids = (S.me?.models ?? []).filter((x) => x.kind === "video");
+  $("modelRow").classList.toggle("hidden", vids.length < 2);
+  chips("modelChips", vids.map((x) => ({ v: x.id, t: x.label.replace(/^Gemini /, "").replace(/ \(.*\)$/, "") })), S.model, (v) => { S.model = v; renderOpts(); });
   quote();
 }
+document.querySelectorAll("#kindSeg button").forEach((b) => b.onclick = () => {
+  if (S.parent) return; tik();
+  S.kind = b.dataset.k;
+  document.querySelectorAll("#kindSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  $("makeTitle").textContent = S.kind === "image" ? "Yeni kare" : "Yeni video";
+  renderOpts();
+});
 
 let qT;
-async function quote() {
+function quote() {
   clearTimeout(qT);
   qT = setTimeout(async () => {
     const isImg = S.kind === "image" && !S.parent;
-    const model_id = isImg ? S.me.models.find((x) => x.kind === "image")?.id : $("model").value;
-    try {
-      const q = await api("quote", { model_id, resolution: $("res").value, duration: +$("dur").value, kind: videoKind(), parent_job_id: S.parent?.id });
-      S.cost = q.credits; syncGo();
-    } catch (e) { S.cost = null; $("btnGo").textContent = hata(e); }
-  }, 250);
+    const model_id = isImg ? S.me.models.find((x) => x.kind === "image")?.id : S.model;
+    try { const q = await api("quote", { model_id, resolution: S.res, duration: S.dur, kind: S.parent?.kind ?? "video", parent_job_id: S.parent?.id }); S.cost = q.credits; }
+    catch { S.cost = null; }
+    syncGo();
+  }, 200);
 }
+$("pen").oninput = () => syncGo();
 function syncGo() {
-  const ok = $("pen").value.trim().length > 0 && S.cost != null;
-  const lbl = S.parent ? (S.parent.kind === "extend" ? "Devam ettir" : "Düzelt") : S.kind === "image" ? "Kare üret" : "Video üret";
-  $("btnGo").disabled = !ok;
-  $("btnGo").textContent = S.cost != null ? `${lbl} · ${S.cost} kredi${ok ? "" : " (önce prompt)"}` : lbl;
+  const has = $("pen").value.trim().length > 0;
+  const b = $("btnGo");
+  const verb = S.parent ? (S.parent.kind === "extend" ? "Devam ettir" : "Düzelt") : (S.kind === "image" && !S.parent) ? "Kare üret" : "Video üret";
+  if (!has) { b.disabled = false; b.innerHTML = `Prompt'u hazırla`; b.dataset.mode = "direct"; return; }
+  b.dataset.mode = "make";
+  b.disabled = S.cost == null;
+  b.innerHTML = S.cost != null ? `${verb} <small>${S.cost} kredi</small>` : verb;
 }
 
 // ------------------------------------------------ görseller
-$("btnAddImg").onclick = () => $("file").click();
-$("file").onchange = async (ev) => {
-  for (const f of ev.target.files) {
-    if (S.images.length >= 6) break;
-    await yukle(f, S.images.length === 0 ? "first" : "ref");
-  }
-  ev.target.value = "";
-};
-async function yukle(blob, role, name = "img") {
+const ROLE = { first: "İlk kare", last: "Son kare", ref: "Referans" };
+const fileIn = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", multiple: true });
+fileIn.onchange = async () => { for (const f of fileIn.files) { if (S.images.length >= 6) break; await yukle(f, S.images.length === 0 ? "first" : "ref"); } fileIn.value = ""; };
+async function yukle(blob, role) {
   const uid = S.me.account.user_id;
   const ext = (blob.type || "image/png").includes("png") ? "png" : "jpg";
   const path = `${uid}/refs/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-  toast("Görsel yükleniyor…", 1500);
+  toast("Görsel yükleniyor…", 1400);
   const { error } = await sb.storage.from("vs-media").upload(path, blob, { contentType: blob.type || "image/png" });
-  if (error) return toast(error.message);
+  if (error) return toast("Görsel yüklenemedi: " + error.message);
   S.images.push({ path, role, url: URL.createObjectURL(blob) });
-  renderImgs();
+  renderImgs(); renderOpts();
 }
 function renderImgs() {
-  $("imgs").innerHTML = S.images.map((im, i) => `<div class="thumb"><img src="${im.url}"><button class="x sm" data-i="${i}">×</button>
-    <select data-r="${i}"><option value="first"${im.role === "first" ? " selected" : ""}>İlk kare</option><option value="last"${im.role === "last" ? " selected" : ""}>Son kare</option><option value="ref"${im.role === "ref" ? " selected" : ""}>Referans</option></select></div>`).join("");
-  $("imgs").querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { S.images.splice(+b.dataset.i, 1); renderImgs(); });
-  $("imgs").querySelectorAll("[data-r]").forEach((s) => s.onchange = () => { S.images[+s.dataset.r].role = s.value; syncForm(); });
-  syncForm();
+  $("imgs").innerHTML = S.images.map((im, i) => `<div class="th"><img src="${im.url}" alt=""><button class="role press" data-r="${i}">${ROLE[im.role]}</button><button class="x press" data-i="${i}" aria-label="Kaldır">✕</button></div>`).join("")
+    + (S.images.length < 6 ? `<button class="addimg press" id="btnAddImg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Görsel</button>` : "");
+  $("btnAddImg")?.addEventListener("click", () => fileIn.click());
+  $("imgs").querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { S.images.splice(+b.dataset.i, 1); renderImgs(); renderOpts(); });
+  $("imgs").querySelectorAll("[data-r]").forEach((b) => b.onclick = () => {
+    const i = +b.dataset.r;
+    sheet(`<h3>Bu görsel ne için?</h3><p>Model görseli seçtiğin role göre kullanır.</p>
+      ${Object.entries(ROLE).map(([k, t]) => `<button class="opt press" data-role="${k}">${S.images[i].role === k ? "●" : "○"} ${t}</button>`).join("")}`,
+      (el) => el.querySelectorAll("[data-role]").forEach((o) => o.onclick = () => { S.images[i].role = o.dataset.role; closeSheet(); renderImgs(); renderOpts(); }));
+  });
 }
 
 // ------------------------------------------------ yönetmen
 async function direct(newScn = false) {
   $("formErr").textContent = "";
-  if (!$("ptr").value.trim() && !newScn) { $("formErr").textContent = "Ne istediğini yaz ya da Yeni senaryo'ya bas."; return; }
-  const b = newScn ? $("btnNewScn") : $("btnDirect"); const old = b.textContent;
-  b.innerHTML = '<span class="spin"></span> Hazırlanıyor'; b.disabled = true;
+  if (!$("ptr").value.trim() && !newScn) { $("formErr").textContent = S.pack ? "Ne istediğini yaz ya da Senaryo öner'e dokun." : "Önce ne istediğini yaz."; $("ptr").focus(); return; }
+  const b = newScn ? $("btnNewScn") : $("btnDirect"); const old = b.innerHTML;
+  b.innerHTML = '<span class="spin"></span> Hazırlanıyor'; b.disabled = true; $("btnGo").disabled = true; $("btnGo").innerHTML = '<span class="spin"></span>';
   try {
-    const kind = S.parent ? S.parent.kind : S.kind;
-    const r = await api("direct", { prompt_tr: $("ptr").value, pack_id: S.pack, kind, new_scenario: newScn, parent_job_id: S.parent?.id, images: S.images.map((i) => ({ role: i.role })) });
+    const r = await api("direct", { prompt_tr: $("ptr").value, pack_id: S.pack, kind: S.parent?.kind ?? S.kind, new_scenario: newScn, parent_job_id: S.parent?.id, images: S.images.map((i) => ({ role: i.role })) });
     $("dirBox").classList.remove("hidden");
     $("dirTitle").textContent = r.title || "Prompt hazır";
-    $("dirNote").textContent = r.notes_tr || "";
+    $("dirNote").textContent = r.notes_tr || "İstersen aşağıdaki metni düzenleyebilirsin.";
     $("pen").value = r.prompt_en; S.combo = r.combo || {}; S.title = r.title || "";
-    syncGo();
+    if (newScn && r.title && !$("ptr").value.trim()) $("ptr").value = r.title;
+    tik(); setTimeout(() => $("dirBox").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   } catch (e) { $("formErr").textContent = hata(e); }
-  finally { b.textContent = old; b.disabled = false; }
+  finally { b.innerHTML = old; b.disabled = false; syncGo(); }
 }
 $("btnDirect").onclick = () => direct(false);
 $("btnNewScn").onclick = () => direct(true);
 
 // ------------------------------------------------ üret
-$("btnGo").onclick = async () => {
-  if (!confirm(`${S.cost} kredi harcanacak. Devam?`)) return;
-  const b = $("btnGo"); b.disabled = true; b.innerHTML = '<span class="spin"></span> Gönderiliyor';
-  $("formErr").textContent = "";
+$("btnGo").onclick = () => {
+  if ($("btnGo").dataset.mode === "direct") return direct(false);
+  const isImg = S.kind === "image" && !S.parent;
+  const verb = S.parent ? (S.parent.kind === "extend" ? "Devam ettir" : "Düzelt") : isImg ? "Kare üret" : "Video üret";
+  const detay = isImg ? `${S.asp === "9:16" ? "Dikey" : "Yatay"} kare` : `${S.parent?.kind === "edit" ? "Aynı süre" : S.dur + " sn"} · ${{ "360p": "Taslak", "720p": "HD", "1080p": "Full HD" }[S.res]}`;
+  sheet(`<h3>${verb}</h3><p>${esc(S.title || "Yeni üretim")} · ${detay}</p>
+    <div class="row" style="justify-content:space-between;margin:0 0 16px"><span class="optlbl">Harcanacak</span><b style="font:800 24px var(--round)">${S.cost} kredi</b></div>
+    <div class="row" style="justify-content:space-between;margin:-8px 0 18px"><span class="optlbl">Kalan</span><span style="font:600 16px var(--round)">${S.me.account.balance - S.cost} kredi</span></div>
+    <button class="btn lamp press" id="sGo">${verb}</button>`, (el) => el.querySelector("#sGo").onclick = () => { closeSheet(); uret(); });
+};
+async function uret() {
   const isImg = S.kind === "image" && !S.parent;
   const kind = S.parent ? S.parent.kind : S.kind;
+  const b = $("btnGo"); b.disabled = true; b.innerHTML = '<span class="spin"></span> Gönderiliyor';
+  $("formErr").textContent = "";
   try {
     const job = await api("create", {
-      kind, model_id: isImg ? S.me.models.find((x) => x.kind === "image").id : $("model").value,
+      kind, model_id: isImg ? S.me.models.find((x) => x.kind === "image").id : S.model,
       prompt_en: $("pen").value.trim(), prompt_tr: $("ptr").value, pack_id: S.pack, combo: S.combo, title: S.title,
       parent_job_id: S.parent?.id,
-      params: isImg ? { aspect: $("aspI").value, images: S.images.map(({ path, role }) => ({ path, role })) }
-        : { resolution: $("res").value, duration: +$("dur").value, aspect: $("asp").value, images: S.images.map(({ path, role }) => ({ path, role })) },
+      params: isImg ? { aspect: S.asp, images: S.images.map(({ path, role }) => ({ path, role })) }
+        : { resolution: S.res, duration: S.dur, aspect: S.asp, images: S.images.map(({ path, role }) => ({ path, role })) },
     });
-    toast(isImg ? "Kare hazır." : "Üretim başladı. Hazır olunca burada çıkacak.");
-    clearParent();
-    S.jobs.unshift(job); renderJobs(); watch(job);
+    tik();
+    S.jobs.unshift(job); watch(job); reset();
     S.me = await api("me"); renderMe();
+    if (job.status === "completed") { toast("Kare hazır."); openViewer(job); } else showLive(job);
   } catch (e) { $("formErr").textContent = hata(e); }
   finally { syncGo(); }
-};
+}
+function reset() {
+  S.parent = null; $("parentBox").classList.add("hidden"); $("modeRow").classList.remove("hidden");
+  $("ptr").value = ""; $("pen").value = ""; $("dirBox").classList.add("hidden"); S.images = []; S.combo = {}; S.title = "";
+  $("ptr").placeholder = "Örn: Havuz başı, çıplak topraktan akşam ışıklarına dönüşüm";
+  $("makeTitle").textContent = S.kind === "image" ? "Yeni kare" : "Yeni video";
+  $("makeSub").textContent = "Ne görmek istediğini anlat, gerisini stüdyo halleder.";
+  renderImgs(); renderOpts();
+}
+$("btnParentX").onclick = reset;
+
+// İmza an: üretim sürerken lambalar teker teker yanar.
+function showLive(job) {
+  S.live = job.id;
+  $("liveBox").innerHTML = `<div class="live"><h4>${esc(job.params?.title || "Video hazırlanıyor")}</h4><p id="liveTxt">Sahne kuruluyor…</p><div class="lamps" id="liveLamps">${lampsHTML(7)}</div></div>`;
+  const t0 = Date.now(), el = $("liveLamps");
+  const msgs = ["Sahne kuruluyor…", "Işık ayarlanıyor…", "Çekim sürüyor…", "Kurgu yapılıyor…", "Son rötuşlar…"];
+  clearInterval(S.liveT);
+  S.liveT = setInterval(() => {
+    if (S.live !== job.id || !$("liveLamps")) return clearInterval(S.liveT);
+    const s = (Date.now() - t0) / 1000;
+    const k = Math.min(6, Math.floor(s / 12));           // ~70 sn'de 6 lamba; 7. lamba video gelince
+    lightUp(el, k); $("liveTxt").textContent = msgs[Math.min(msgs.length - 1, Math.floor(s / 18))];
+  }, 600);
+}
+function liveDone(j) {
+  if (S.live !== j.id) return;
+  clearInterval(S.liveT);
+  const el = $("liveLamps");
+  if (j.status === "completed" && el) {
+    lightUp(el, 7); $("liveTxt").textContent = "Hazır. Dokun ve izle.";
+    $("liveBox").firstElementChild.onclick = () => openViewer(j);
+    setTimeout(() => { if (S.live === j.id) { $("liveBox").innerHTML = ""; S.live = null; } }, 15000);
+  } else { $("liveBox").innerHTML = ""; S.live = null; }
+}
 
 // ------------------------------------------------ üretimler
 async function loadJobs(more = false) {
   const before = more ? S.jobs.at(-1)?.created_at : undefined;
-  const list = await api("jobs", { limit: 15, before }).catch((e) => { toast(hata(e)); return []; });
+  const list = await api("jobs", { limit: 16, before }).catch((e) => { toast(hata(e)); return []; });
   S.jobs = more ? S.jobs.concat(list) : list;
-  $("btnMore").classList.toggle("hidden", list.length < 15);
-  renderJobs();
+  $("btnMore").classList.toggle("hidden", list.length < 16);
+  renderGrid();
   S.jobs.filter((j) => j.status === "running").forEach(watch);
 }
-$("btnRefresh").onclick = () => loadJobs();
+$("btnRefresh").onclick = () => { tik(); loadJobs(); };
 $("btnMore").onclick = () => loadJobs(true);
 
 function watch(job) {
@@ -347,109 +609,176 @@ function watch(job) {
     try {
       const j = await api("poll", { job_id: job.id });
       const i = S.jobs.findIndex((x) => x.id === j.id); if (i >= 0) S.jobs[i] = j;
-      renderJobs();
+      if (S.tab === "gallery") renderGrid();
       if (j.status !== "running") {
-        S.polling.delete(j.id);
-        if (j.status === "completed") toast("Video hazır ✓"); else { toast("Üretim başarısız, kredi iade edildi."); S.me = await api("me"); renderMe(); }
+        S.polling.delete(j.id); liveDone(j);
+        if (j.status === "completed") { tik(); toast("Videon hazır."); }
+        else { toast("Üretim olmadı, kredin geri yüklendi."); }
+        S.me = await api("me"); renderMe();
         return;
       }
-    } catch (e) { /* geçici hata: tekrar dene */ }
+    } catch {}
     setTimeout(tick, Date.now() - t0 > 120000 ? 10000 : 5000);
   };
   setTimeout(tick, 4000);
 }
 
-const ST = { queued: "Sırada", running: "Üretiliyor", completed: "Hazır", failed: "Hata", refunded: "İade edildi" };
 const KT = { video: "Video", extend: "Devam", edit: "Düzeltme", image: "Kare" };
-function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function renderJobs() {
-  $("jobs").innerHTML = S.jobs.map((j) => {
+function renderGrid() {
+  if (!S.jobs.length) {
+    $("grid").innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Henüz üretim yok</b>Üret sekmesinden ilk videonu başlat.</div>`; return; }
+  $("grid").innerHTML = S.jobs.map((j) => {
     const p = j.params ?? {};
+    const sure = j.duration_s ? Math.round(j.duration_s) + " sn" : p.duration ? p.duration + " sn" : "";
+    const alt = `${KT[j.kind]}${sure ? " · " + sure : ""}`;
     const media = j.status === "completed" && j.url
-      ? (j.kind === "image" ? `<img src="${j.url}" crossorigin="anonymous">` : `<video src="${j.url}" controls playsinline preload="metadata" crossorigin="anonymous"></video>`)
-      : j.status === "running" ? `<div class="muted"><span class="spin"></span> Üretiliyor… (genelde 30 sn – 2 dk)</div>` : "";
-    const acts = j.status === "completed" ? `<div class="row wrap" style="margin-top:8px">
-        <button class="sm" data-a="up" data-id="${j.id}" style="${j.rating === 1 ? "border-color:var(--acc)" : ""}">👍</button>
-        <button class="sm" data-a="down" data-id="${j.id}" style="${j.rating === -1 ? "border-color:var(--red)" : ""}">👎</button>
-        ${j.kind === "image" ? `<button class="sm" data-a="useimg" data-id="${j.id}">Kare olarak kullan</button>` : `
-        <button class="sm" data-a="extend" data-id="${j.id}">➕ Devam ettir</button>
-        <button class="sm" data-a="edit" data-id="${j.id}">✏️ Düzelt</button>
-        <button class="sm" data-a="last" data-id="${j.id}">🖼 Son kareyi al</button>`}
-        <button class="sm" data-a="dl" data-id="${j.id}">⬇︎ Kaydet</button></div>` : "";
-    return `<div class="job"><div class="row"><b class="sp">${esc(p.title || KT[j.kind])}</b><span class="st ${j.status}">${ST[j.status]}</span></div>
-      <div class="muted">${KT[j.kind]} · ${j.model_id.replace("gemini-", "")}${p.resolution ? " · " + p.resolution : ""}${j.duration_s ? " · " + Math.round(j.duration_s) + " sn" : p.duration ? " · " + p.duration + " sn" : ""} · ${j.credits} kredi · ${new Date(j.created_at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
-      ${j.error && j.status !== "completed" ? `<div class="err">${esc(j.error).slice(0, 200)}</div>` : ""}
-      <div style="margin-top:6px">${media}</div>${acts}
-      <details style="margin-top:6px"><summary class="muted">Prompt</summary><pre>${esc(j.prompt_en)}</pre></details></div>`;
-  }).join("") || `<p class="muted">Henüz üretim yok.</p>`;
-  $("jobs").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => act(b.dataset.a, S.jobs.find((x) => x.id === b.dataset.id), b));
+      ? (j.kind === "image" ? `<img src="${j.url}" alt="" loading="lazy">` : `<video src="${j.url}#t=0.1" muted playsinline preload="metadata"></video>`)
+      : "";
+    const badge = j.status === "running" ? `<span class="badge run">Hazırlanıyor</span>` : (j.status === "failed" || j.status === "refunded") ? `<span class="badge bad">Olmadı · iade</span>` : "";
+    const rate = j.rating === 1 ? `<span class="rate">👍</span>` : j.rating === -1 ? `<span class="rate">👎</span>` : "";
+    return `<button class="card press${media ? "" : " pending"}" data-id="${j.id}">${media || (j.status === "running" ? '<span class="spin" style="color:var(--lamp)"></span>' : "")}${badge}${rate}
+      <div class="meta">${esc(p.title || KT[j.kind])}<span>${alt}</span></div></button>`;
+  }).join("");
+  $("grid").querySelectorAll("[data-id]").forEach((c) => c.onclick = () => {
+    const j = S.jobs.find((x) => x.id === c.dataset.id);
+    if (j.status === "completed") openViewer(j);
+    else if (j.status === "running") toast("Hâlâ hazırlanıyor, birazdan burada.");
+    else sheet(`<h3>Üretim olmadı</h3><p>${esc((j.error || "Bilinmeyen hata").slice(0, 220))}</p><p>Kredin geri yüklendi.</p><button class="btn press" data-x>Tamam</button>`);
+  });
 }
 
-async function act(a, j, btn) {
+// ------------------------------------------------ izleyici
+let VJ = null;
+const IC = {
+  up: '<path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.5 20H7"/>',
+  down: '<path d="M17 13V4h3v9zM17 13l-4 8c-1.5 0-2.5-1-2.5-2.5V15H5.3a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.5 4H17"/>',
+  ext: '<path d="M5 12h14M13 6l6 6-6 6"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  frame: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 5v14"/>', save: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  use: '<path d="M12 5v14M5 12h14"/>',
+};
+const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+function openViewer(j) {
+  VJ = j; tik();
+  $("vTitle").textContent = j.params?.title || KT[j.kind];
+  $("vMedia").innerHTML = j.kind === "image" ? `<img src="${j.url}" alt="">` : `<video src="${j.url}" playsinline autoplay loop controls></video>`;
+  $("vPrompt").textContent = j.prompt_en; $("vPrompt").classList.add("hidden");
+  const acts = j.kind === "image"
+    ? [["up", "Beğen"], ["down", "Beğenme"], ["use", "Kare yap"], ["save", "Kaydet"]]
+    : [["up", "Beğen"], ["down", "Beğenme"], ["ext", "Devam"], ["edit", "Düzelt"], ["frame", "Son kare"], ["save", "Kaydet"]];
+  $("vBar").innerHTML = acts.map(([k, t]) => `<button class="vact press${(k === "up" && j.rating === 1) || (k === "down" && j.rating === -1) ? " on" : ""}" data-a="${k}">${ico(k)}${t}</button>`).join("");
+  $("vBar").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => act(b.dataset.a, b));
+  $("viewer").classList.remove("hidden");
+}
+function closeViewer() { $("viewer").classList.add("hidden"); $("vMedia").innerHTML = ""; VJ = null; }
+$("vClose").onclick = closeViewer;
+$("vInfo").onclick = () => $("vPrompt").classList.toggle("hidden");
+
+async function act(a, btn) {
+  const j = VJ; if (!j) return; tik();
   if (a === "up" || a === "down") {
     const rating = a === "up" ? 1 : -1;
-    const note = prompt(rating > 0 ? "Neyi beğendin? (boş geçebilirsin)" : "Ne kötüydü? Sistem bundan öğrenecek.", j.note ?? "") ?? j.note;
-    const r = await api("rate", { job_id: j.id, rating: j.rating === rating ? null : rating, note });
-    Object.assign(j, r); renderJobs(); return;
+    if (j.rating === rating) { const r = await api("rate", { job_id: j.id, rating: null, note: null }); Object.assign(j, r); return openViewer(j); }
+    sheet(`<h3>${rating > 0 ? "Neyi beğendin?" : "Ne olmamış?"}</h3><p>Stüdyo bir sonraki prompt'ta bunu dikkate alır. Boş da bırakabilirsin.</p>
+      <textarea id="sNote" rows="3" placeholder="${rating > 0 ? "Örn: ışıkların yanış anı çok iyi" : "Örn: işçi bitkiyi saksıyla bıraktı"}">${esc(j.note ?? "")}</textarea>
+      <button class="btn lamp press" id="sSave">Kaydet</button>`, (el) => el.querySelector("#sSave").onclick = async () => {
+        const r = await api("rate", { job_id: j.id, rating, note: el.querySelector("#sNote").value.trim() || null });
+        Object.assign(j, r); closeSheet(); openViewer(j); toast("Not alındı.");
+      });
+    return;
   }
-  if (a === "extend" || a === "edit") {
-    S.parent = { id: j.id, kind: a, title: j.params?.title };
-    $("parentBox").classList.remove("hidden");
-    $("parentLbl").textContent = (a === "extend" ? "➕ Devam: " : "✏️ Düzelt: ") + (j.params?.title || "video");
-    $("ptr").value = ""; $("pen").value = ""; $("dirBox").classList.add("hidden");
-    $("ptr").placeholder = a === "extend" ? "Video nasıl devam etsin? (örn: kamera geri çekilir, ışıklar yanar)" : "Ne değişsin? (örn: işçinin tişörtü gri olsun)";
-    S.kind = "video"; S.images = []; renderImgs();
-    window.scrollTo({ top: 0, behavior: "smooth" }); $("ptr").focus(); return;
+  if (a === "ext" || a === "edit") {
+    S.parent = { id: j.id, kind: a === "ext" ? "extend" : "edit", title: j.params?.title };
+    closeViewer(); reset(); S.parent = { id: j.id, kind: a === "ext" ? "extend" : "edit", title: j.params?.title };
+    S.kind = "video"; $("modeRow").classList.add("hidden"); $("parentBox").classList.remove("hidden");
+    $("parentLbl").textContent = (a === "ext" ? "Devam ettiriliyor: " : "Düzeltiliyor: ") + (j.params?.title || "video");
+    $("makeTitle").textContent = a === "ext" ? "Devam ettir" : "Düzelt";
+    $("makeSub").textContent = a === "ext" ? "Video kaldığı yerden sürer. Nasıl devam etsin?" : "Videonun geri kalanı aynı kalır. Ne değişsin?";
+    $("ptr").placeholder = a === "ext" ? "Örn: kamera geri çekilir, ışıklar tek tek yanar" : "Örn: işçilerin tişörtü açık gri olsun";
+    if (a === "ext") S.dur = Math.min(S.dur, 10);
+    renderOpts(); go("make"); setTimeout(() => $("ptr").focus(), 250); return;
   }
-  if (a === "useimg") {
+  if (a === "use") {
     const blob = await (await fetch(j.url)).blob();
     S.images.push({ path: j.output_path, role: S.images.length ? "ref" : "first", url: URL.createObjectURL(blob) });
     S.kind = "video"; document.querySelectorAll("#kindSeg button").forEach((x) => x.classList.toggle("on", x.dataset.k === "video"));
-    renderImgs(); toast("Kare eklendi."); window.scrollTo({ top: 0, behavior: "smooth" }); return;
+    closeViewer(); renderImgs(); renderOpts(); go("make"); toast("Kare, yeni videonun ilk karesi oldu."); return;
   }
-  if (a === "dl") {
+  if (a === "frame") {
+    btn.disabled = true;
+    try {
+      const v = $("vMedia").querySelector("video");
+      await new Promise((res, rej) => { if (v.readyState >= 1) res(); else { v.onloadedmetadata = res; v.onerror = rej; } });
+      v.pause(); v.currentTime = Math.max(0, v.duration - 0.08);
+      await new Promise((res) => v.onseeked = res);
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+      closeViewer(); await yukle(blob, "first"); S.kind = "video"; go("make");
+      toast("Son kare, yeni videonun ilk karesi oldu.");
+    } catch (e) { toast("Kare alınamadı."); }
+    finally { btn.disabled = false; }
+    return;
+  }
+  if (a === "save") {
     // iPhone: paylaş menüsü → "Videoyu Kaydet" ile Fotoğraflar'a gider. Diğerleri: dosya olarak iner.
-    btn.disabled = true; const eski = btn.textContent; btn.innerHTML = '<span class="spin"></span>';
+    btn.disabled = true;
     try {
       const blob = await (await fetch(j.url)).blob();
       const ext = j.kind === "image" ? "png" : "mp4";
       const ad = `${(j.params?.title || "studyo").replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/ +/g, "-") || "studyo"}.${ext}`;
       const file = new File([blob], ad, { type: blob.type || (ext === "mp4" ? "video/mp4" : "image/png") });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file] });
-      } else {
-        const u = URL.createObjectURL(file); const l = document.createElement("a");
-        l.href = u; l.download = ad; document.body.appendChild(l); l.click(); l.remove();
-        setTimeout(() => URL.revokeObjectURL(u), 5000);
-      }
-    } catch (e) { if (e?.name !== "AbortError") toast("Kaydedilemedi: " + (e?.message ?? e)); }
-    finally { btn.disabled = false; btn.textContent = eski; }
-    return;
-  }
-  if (a === "last") {
-    btn.disabled = true;
-    try {
-      const v = btn.closest(".job").querySelector("video");
-      await new Promise((res, rej) => { if (v.readyState >= 1) res(); else { v.onloadedmetadata = res; v.onerror = rej; v.load(); } });
-      v.currentTime = Math.max(0, v.duration - 0.08);
-      await new Promise((res) => v.onseeked = res);
-      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
-      c.getContext("2d").drawImage(v, 0, 0);
-      const blob = await new Promise((res) => c.toBlob(res, "image/png"));
-      await yukle(blob, "first");
-      S.kind = "video"; toast("Son kare yeni videonun ilk karesi yapıldı."); window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (e) { toast("Kare alınamadı: " + e); }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else { const u = URL.createObjectURL(file); const l = document.createElement("a"); l.href = u; l.download = ad; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+    } catch (e) { if (e?.name !== "AbortError") toast("Kaydedilemedi."); }
     finally { btn.disabled = false; }
   }
 }
-function clearParent() {
-  S.parent = null; $("parentBox").classList.add("hidden");
-  $("ptr").placeholder = "Örn: Havuz başı, çıplak topraktan akşam ışıklarına dönüşüm";
-  $("pen").value = ""; $("dirBox").classList.add("hidden"); S.images = []; renderImgs();
-}
-$("btnParentX").onclick = clearParent;
 
-sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") show("login"); });
+// ------------------------------------------------ hesap
+function renderAccount() {
+  const m = S.me; if (!m) return;
+  $("accMail").textContent = S.email ?? "";
+  $("accBal").textContent = m.account.balance.toLocaleString("tr-TR");
+  $("accUsd").textContent = `≈ $${(m.account.balance / 100).toFixed(2)} üretim bütçesi`;
+  const IK = { topup: "＋", reserve: "▶", refund: "↺", adjust: "•" };
+  const AD = { topup: "Yükleme", reserve: "Üretim", refund: "İade", adjust: "Düzeltme" };
+  $("ledger").innerHTML = (m.ledger ?? []).map((l) => `<div class="li"><div class="ic">${IK[l.kind]}</div>
+    <div class="t">${AD[l.kind]}<span>${new Date(l.created_at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
+    <div class="v${l.delta > 0 ? " plus" : ""}">${l.delta > 0 ? "+" : ""}${l.delta}</div></div>`).join("") || `<p class="sub">Henüz hareket yok.</p>`;
+}
+$("btnTopup").onclick = () => sheet(`<h3>Kredi yükle</h3><p>100 kredi yaklaşık $1 üretim bütçesi.</p>
+  <div class="chips" style="margin:0 0 14px">${[300, 500, 1000, 2000].map((v) => `<button class="chip press" data-v="${v}">${v}</button>`).join("")}</div>
+  <input id="sAmt" type="number" inputmode="numeric" value="500">
+  <button class="btn lamp press" id="sTop">Yükle</button>`, (el) => {
+    el.querySelectorAll("[data-v]").forEach((c) => c.onclick = () => { el.querySelector("#sAmt").value = c.dataset.v; el.querySelectorAll("[data-v]").forEach((x) => x.classList.toggle("on", x === c)); });
+    el.querySelector("#sTop").onclick = async () => {
+      const { data, error } = await sb.rpc("vs_topup", { p_amount: parseInt(el.querySelector("#sAmt").value, 10), p_note: "Elle yükleme" });
+      if (error) return toast("Yüklenemedi.");
+      closeSheet(); toast(`Yeni bakiye: ${data} kredi`); S.me = await api("me"); renderMe(); renderAccount();
+    };
+  });
+
+// ------------------------------------------------ alt pencere
+function sheet(html, bind) {
+  $("sheetBody").innerHTML = html;
+  $("dim").classList.remove("hidden"); $("sheet").classList.remove("hidden");
+  requestAnimationFrame(() => { $("dim").classList.add("on"); $("sheet").classList.add("on"); });
+  $("sheetBody").querySelectorAll("[data-x]").forEach((b) => b.onclick = closeSheet);
+  bind?.($("sheetBody"));
+}
+function closeSheet() {
+  $("dim").classList.remove("on"); $("sheet").classList.remove("on");
+  setTimeout(() => { $("dim").classList.add("hidden"); $("sheet").classList.add("hidden"); }, 280);
+}
+$("dim").onclick = closeSheet;
+// Aşağı kaydırarak kapatma
+(() => { let y0 = null; const s = $("sheet");
+  s.addEventListener("touchstart", (e) => { if (e.target.closest("textarea,input")) return; y0 = e.touches[0].clientY; }, { passive: true });
+  s.addEventListener("touchmove", (e) => { if (y0 == null) return; const d = e.touches[0].clientY - y0; if (d > 0) s.style.transform = `translateY(${d}px)`; }, { passive: true });
+  s.addEventListener("touchend", (e) => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; s.style.transform = ""; y0 = null; if (d > 90) closeSheet(); });
+})();
+
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") showLogin(); });
 boot();
 </script>
 </body>
