@@ -120,6 +120,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .extrow:first-of-type{border-top:0}
 .extrow .kft span{margin-bottom:0}
 .extrow .tool.ok{background:#2f6b47}
+.extbtns{display:flex;flex-wrap:wrap;gap:6px}
+.extrow .kfimg{border:1px dashed var(--line);color:var(--mute);font:600 22px var(--round)}
+.extrow .kfimg img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .kfskip{display:block;margin:10px auto 0;color:var(--mute);font:600 13px var(--round);text-decoration:underline}
 
 .cta{position:fixed;left:14px;right:14px;bottom:calc(var(--tabh) + var(--sb) + 10px);z-index:15;
@@ -288,11 +291,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
     <textarea id="pen" spellcheck="false"></textarea>
   </div>
   <div class="ext hidden" id="extBox">
-    <h3>Dışarıda üret</h3>
-    <p>Kareleri GPT'de bedava, videoyu Flow'da üret. Sırayla kopyala, yapıştır.</p>
-    <div class="extrow" id="extRowF"><div class="kft"><b>1. Son kare · GPT</b><span>Bitmiş bahçe, akşam, ışıklar yanık</span></div><button class="tool press" data-ext="f">Kopyala</button></div>
-    <div class="extrow" id="extRowB"><div class="kft"><b>2. Önce karesi · GPT</b><span>1. görseli GPT'ye yükle, bunu yapıştır</span></div><button class="tool press" data-ext="b">Kopyala</button></div>
-    <div class="extrow"><div class="kft"><b><i id="extVN" style="font-style:normal">3.</i> Video · Flow</b><span id="extVT">Önce karesini ilk, son kareyi son kare yap</span></div><button class="tool press" data-ext="v">Kopyala</button></div>
+    <h3>Kareler · ChatGPT</h3>
+    <p>Kareleri ChatGPT'de bedava üret, indir, buraya yükle. Video tek tuşla.</p>
+    <div class="extrow" id="extRowF"><button class="kfimg press" id="extImgF" aria-label="Son kareyi yükle">+</button><div class="kft"><b>1. Son kare</b><span>ChatGPT'de üret, indir, kutuya dokunup yükle</span><div class="extbtns"><button class="tool press" data-ext="gpt">ChatGPT'de aç</button><button class="tool press" data-ext="f">Kopyala</button></div></div></div>
+    <div class="extrow" id="extRowB"><button class="kfimg press" id="extImgB" aria-label="Önce karesini yükle">+</button><div class="kft"><b>2. Önce karesi</b><span>Aynı ChatGPT sohbetine yapıştır, indir, yükle</span><div class="extbtns"><button class="tool press" data-ext="b">Kopyala</button></div></div></div>
+    <div class="extrow"><div class="kft"><b><i id="extVN" style="font-style:normal">3.</i> Video</b><span id="extVT">İki kare yüklenince alttaki butonla üret</span><div class="extbtns"><button class="tool press" data-ext="v">Flow için kopyala</button></div></div></div>
+    <button class="kfskip press" id="extSkip">Karesiz, direkt video üret</button>
   </div>
   <div class="kf hidden" id="kfBox">
     <h3>Önce kareler</h3>
@@ -513,6 +517,7 @@ function syncGo() {
   const verb = S.parent ? (S.parent.kind === "extend" ? "Devam ettir" : "Düzelt") : (S.kind === "image" && !S.parent) ? "Kare üret" : "Video üret";
   if (!has) { b.disabled = false; b.innerHTML = `Prompt'u hazırla`; b.dataset.mode = "direct"; return; }
   b.dataset.mode = "make";
+  if (extBekliyor()) { b.disabled = true; b.innerHTML = S.ext.last ? "Önce karesini yükle" : "Son kareyi yükle"; return; }
   if (kfActive() && !(S.kf.final && S.kf.before)) { b.disabled = true; b.innerHTML = S.kf.final ? "Önce başlangıç karesi" : "Önce final karesi"; return; }
   b.disabled = S.cost == null;
   b.innerHTML = S.cost != null ? `${verb} <small>${S.cost} kredi</small>` : verb;
@@ -522,6 +527,15 @@ function syncGo() {
 const ROLE = { first: "İlk kare", last: "Son kare", ref: "Referans" };
 const fileIn = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", multiple: true });
 fileIn.onchange = async () => { for (const f of fileIn.files) { if (S.images.length >= 6) break; await yukle(f, S.images.length === 0 ? "first" : "ref"); } fileIn.value = ""; };
+async function yukleTek(blob) {
+  const uid = S.me.account.user_id;
+  const ext = (blob.type || "image/png").includes("png") ? "png" : "jpg";
+  const path = `${uid}/refs/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  toast("Görsel yükleniyor…", 1400);
+  const { error } = await sb.storage.from("vs-media").upload(path, blob, { contentType: blob.type || "image/png" });
+  if (error) { toast("Görsel yüklenemedi: " + error.message); return null; }
+  return { path, url: URL.createObjectURL(blob) };
+}
 async function yukle(blob, role) {
   const uid = S.me.account.user_id;
   const ext = (blob.type || "image/png").includes("png") ? "png" : "jpg";
@@ -569,7 +583,7 @@ function applyDraft(d) {
   $("pen").value = r.prompt_en || ""; S.combo = r.combo || {}; S.title = r.title || "";
   if (d.input?.new_scenario && r.title && !$("ptr").value.trim()) $("ptr").value = r.title;
   try { localStorage.setItem(DKEY + "_seen", d.id); } catch {}
-  S.kf = (r.final_image_prompt && r.before_image_prompt && !S.parent) ? { fp: r.final_image_prompt, bp: r.before_image_prompt, final: null, before: null, skip: false } : null;
+  S.kf = null; if (r.final_image_prompt && !S.parent) { S.images = []; renderImgs(); }
   renderKf(); renderExt(r);
   syncGo(); tik(); setTimeout(() => $("dirBox").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 }
@@ -621,20 +635,46 @@ $("btnNewScn").onclick = () => direct(true);
 function imgCost() { const m = S.me?.models.find((x) => x.kind === "image"); return m?.price?.per_image != null ? Math.ceil(m.price.per_image * 1.05) : 8; }
 function renderExt(r) {
   const has = !!(r && r.final_image_prompt && r.before_image_prompt);
-  S.ext = has ? { f: r.final_image_prompt, b: r.before_image_prompt } : null;
-  $("extBox").classList.toggle("hidden", !r || S.parent);
-  $("extRowF").classList.toggle("hidden", !has); $("extRowB").classList.toggle("hidden", !has);
-  $("extVN").textContent = has ? "3." : ""; $("extVT").textContent = has ? "Önce karesini ilk, son kareyi son kare yap" : "Prompt'u Flow'a yapıştır";
-  document.querySelectorAll("#extBox [data-ext]").forEach(b => { b.textContent = "Kopyala"; b.classList.remove("ok"); });
+  S.ext = has ? { f: r.final_image_prompt, b: r.before_image_prompt, first: null, last: null, skip: false } : null;
+  $("extBox").classList.toggle("hidden", !r || !!S.parent);
+  $("extRowF").classList.toggle("hidden", !has); $("extRowB").classList.toggle("hidden", !has); $("extSkip").classList.toggle("hidden", !has);
+  $("extVN").textContent = has ? "3." : "";
+  document.querySelectorAll("#extBox [data-ext]").forEach(b => { b.textContent = b.dataset.ext === "gpt" ? "ChatGPT'de aç" : b.dataset.ext === "v" ? "Flow için kopyala" : "Kopyala"; b.classList.remove("ok"); });
+  renderExtImgs();
 }
+function renderExtImgs() {
+  const e = S.ext;
+  $("extImgF").innerHTML = e?.last ? `<img src="${e.last.url}" alt="">` : "+";
+  $("extImgB").innerHTML = e?.first ? `<img src="${e.first.url}" alt="">` : "+";
+  $("extVT").textContent = !e ? "Prompt'u Flow'a yapıştır" : e.first && e.last ? "Kareler hazır. Alttaki butonla videoyu üret." : e.skip ? "Karesiz üretilecek" : "İki kare yüklenince alttaki butonla üret";
+  $("extSkip").textContent = e?.skip ? "Kareleri kullan" : "Karesiz, direkt video üret";
+}
+const extIn = Object.assign(document.createElement("input"), { type: "file", accept: "image/*" });
+let extSlot = null;
+extIn.onchange = async () => {
+  const f = extIn.files[0]; extIn.value = ""; if (!f || !S.ext) return;
+  const it = await yukleTek(f); if (!it) return;
+  S.ext[extSlot] = it; tik();
+  if (S.ext.first && S.ext.last) {
+    S.images = [{ ...S.ext.first, role: "first" }, { ...S.ext.last, role: "last" }];
+    if (S.dur > 10) S.dur = 10;
+    renderImgs(); renderOpts();
+  }
+  renderExtImgs(); syncGo();
+};
+$("extImgF").onclick = () => { extSlot = "last"; extIn.click(); };
+$("extImgB").onclick = () => { extSlot = "first"; extIn.click(); };
+$("extSkip").onclick = () => { if (!S.ext) return; S.ext.skip = !S.ext.skip; renderExtImgs(); syncGo(); };
+function extBekliyor() { return !!(S.ext && !S.ext.skip && !S.parent && S.kind === "video" && !(S.ext.first && S.ext.last)); }
 async function kopyala(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch {}
   try { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); const ok = document.execCommand("copy"); a.remove(); return ok; } catch { return false; }
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("#extBox [data-ext]"); if (!b) return;
-  const k = b.dataset.ext, t = k === "v" ? $("pen").value.trim() : (S.ext?.[k] || "");
+  const k = b.dataset.ext, t = k === "v" ? $("pen").value.trim() : k === "gpt" ? (S.ext?.f || "") : (S.ext?.[k] || "");
   if (!t) return toast("Kopyalanacak metin yok");
+  if (k === "gpt") { kopyala(t); window.open("https://chatgpt.com/?q=" + encodeURIComponent(t), "_blank"); return; }
   if (await kopyala(t)) { b.textContent = "Kopyalandı"; b.classList.add("ok"); tik(); toast("Kopyalandı"); }
   else toast("Kopyalanamadı, metni elle seç");
 });
@@ -710,7 +750,7 @@ async function uret() {
 }
 function reset() {
   S.parent = null; $("parentBox").classList.add("hidden"); $("modeRow").classList.remove("hidden");
-  $("ptr").value = ""; $("pen").value = ""; $("dirBox").classList.add("hidden"); $("extBox").classList.add("hidden"); S.ext = null; S.images = []; S.combo = {}; S.title = "";
+  $("ptr").value = ""; $("pen").value = ""; $("dirBox").classList.add("hidden"); $("extBox").classList.add("hidden"); S.ext = null; renderExtImgs(); S.images = []; S.combo = {}; S.title = "";
   S.kf = null; renderKf();
   $("ptr").placeholder = "Örn: Havuz başı, çıplak topraktan akşam ışıklarına dönüşüm";
   $("makeTitle").textContent = S.kind === "image" ? "Yeni kare" : "Yeni video";
