@@ -370,7 +370,7 @@ const sb = createClient(SB_URL, SB_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const S = { me: null, tab: "make", kind: "video", pack: null, images: [], parent: null, combo: {}, title: "",
+const S = { me: null, tab: "make", kind: "video", pack: undefined, images: [], parent: null, combo: {}, title: "",
   jobs: [], polling: new Set(), dur: 10, res: "720p", asp: "9:16", model: null, cost: null, live: null };
 
 const HATA = {
@@ -459,11 +459,12 @@ function renderMe() {
   $("balTxt").textContent = `${m.account.balance}`;
   const pk = (m.packs ?? [])[0];
   $("packBtn").classList.toggle("hidden", !pk);
+  if (pk && S.pack === undefined) { try { S.pack = localStorage.getItem("vs_pack") === "0" ? null : pk.id; } catch { S.pack = pk.id; } }
   if (pk) { $("packLbl").textContent = pk.title.replace(/ Peyzaj$/, ""); $("packBtn").classList.toggle("on", S.pack === pk.id); }
   $("btnNewScn").classList.toggle("hidden", !S.pack);
   $("btnTopup").classList.toggle("hidden", m.account.role !== "owner");
 }
-$("packBtn").onclick = () => { tik(); const pk = S.me.packs[0]; S.pack = S.pack ? null : pk.id; renderMe();
+$("packBtn").onclick = () => { tik(); const pk = S.me.packs[0]; S.pack = S.pack ? null : pk.id; try { localStorage.setItem("vs_pack", S.pack ? "1" : "0"); } catch {} renderMe();
   toast(S.pack ? "Bahçem modu açık: senin kuralların ve senaryo bankan devrede." : "Bahçem modu kapalı."); };
 
 // ------------------------------------------------ seçenekler
