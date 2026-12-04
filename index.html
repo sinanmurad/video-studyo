@@ -114,6 +114,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .kfimg img{width:100%;height:100%;object-fit:cover}
 .kft{flex:1} .kft b{display:block;font:700 16px var(--round)} .kft span{display:block;color:var(--mute);font-size:13px;margin:2px 0 8px}
 .kft .tool:disabled{opacity:.4}
+.ext{margin:16px 0 0;background:var(--dusk);border-radius:18px;padding:14px}
+.ext h3{margin:0 0 2px;font:700 18px var(--round)} .ext>p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.extrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:.5px solid var(--line)}
+.extrow:first-of-type{border-top:0}
+.extrow .kft span{margin-bottom:0}
+.extrow .tool.ok{background:#2f6b47}
 .kfskip{display:block;margin:10px auto 0;color:var(--mute);font:600 13px var(--round);text-decoration:underline}
 
 .cta{position:fixed;left:14px;right:14px;bottom:calc(var(--tabh) + var(--sb) + 10px);z-index:15;
@@ -280,6 +286,13 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
     <h3 id="dirTitle">Prompt hazır</h3>
     <p id="dirNote"></p>
     <textarea id="pen" spellcheck="false"></textarea>
+  </div>
+  <div class="ext hidden" id="extBox">
+    <h3>Dışarıda üret</h3>
+    <p>Kareleri GPT'de bedava, videoyu Flow'da üret. Sırayla kopyala, yapıştır.</p>
+    <div class="extrow" id="extRowF"><div class="kft"><b>1. Son kare · GPT</b><span>Bitmiş bahçe, akşam, ışıklar yanık</span></div><button class="tool press" data-ext="f">Kopyala</button></div>
+    <div class="extrow" id="extRowB"><div class="kft"><b>2. Önce karesi · GPT</b><span>1. görseli GPT'ye yükle, bunu yapıştır</span></div><button class="tool press" data-ext="b">Kopyala</button></div>
+    <div class="extrow"><div class="kft"><b><i id="extVN" style="font-style:normal">3.</i> Video · Flow</b><span id="extVT">Önce karesini ilk, son kareyi son kare yap</span></div><button class="tool press" data-ext="v">Kopyala</button></div>
   </div>
   <div class="kf hidden" id="kfBox">
     <h3>Önce kareler</h3>
@@ -557,7 +570,7 @@ function applyDraft(d) {
   if (d.input?.new_scenario && r.title && !$("ptr").value.trim()) $("ptr").value = r.title;
   try { localStorage.setItem(DKEY + "_seen", d.id); } catch {}
   S.kf = (r.final_image_prompt && r.before_image_prompt && !S.parent) ? { fp: r.final_image_prompt, bp: r.before_image_prompt, final: null, before: null, skip: false } : null;
-  renderKf();
+  renderKf(); renderExt(r);
   syncGo(); tik(); setTimeout(() => $("dirBox").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 }
 async function waitDraft(id, newScn) {
@@ -606,6 +619,25 @@ $("btnNewScn").onclick = () => direct(true);
 
 // ------------------------------------------------ önce kareler (Bahçem)
 function imgCost() { const m = S.me?.models.find((x) => x.kind === "image"); return m?.price?.per_image != null ? Math.ceil(m.price.per_image * 1.05) : 8; }
+function renderExt(r) {
+  const has = !!(r && r.final_image_prompt && r.before_image_prompt);
+  S.ext = has ? { f: r.final_image_prompt, b: r.before_image_prompt } : null;
+  $("extBox").classList.toggle("hidden", !r || S.parent);
+  $("extRowF").classList.toggle("hidden", !has); $("extRowB").classList.toggle("hidden", !has);
+  $("extVN").textContent = has ? "3." : ""; $("extVT").textContent = has ? "Önce karesini ilk, son kareyi son kare yap" : "Prompt'u Flow'a yapıştır";
+  document.querySelectorAll("#extBox [data-ext]").forEach(b => { b.textContent = "Kopyala"; b.classList.remove("ok"); });
+}
+async function kopyala(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  try { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); const ok = document.execCommand("copy"); a.remove(); return ok; } catch { return false; }
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#extBox [data-ext]"); if (!b) return;
+  const k = b.dataset.ext, t = k === "v" ? $("pen").value.trim() : (S.ext?.[k] || "");
+  if (!t) return toast("Kopyalanacak metin yok");
+  if (await kopyala(t)) { b.textContent = "Kopyalandı"; b.classList.add("ok"); tik(); toast("Kopyalandı"); }
+  else toast("Kopyalanamadı, metni elle seç");
+});
 function kfActive() { return !!(S.kf && !S.kf.skip && !S.parent); }
 function renderKf() {
   $("kfBox").classList.toggle("hidden", !kfActive());
@@ -678,7 +710,7 @@ async function uret() {
 }
 function reset() {
   S.parent = null; $("parentBox").classList.add("hidden"); $("modeRow").classList.remove("hidden");
-  $("ptr").value = ""; $("pen").value = ""; $("dirBox").classList.add("hidden"); S.images = []; S.combo = {}; S.title = "";
+  $("ptr").value = ""; $("pen").value = ""; $("dirBox").classList.add("hidden"); $("extBox").classList.add("hidden"); S.ext = null; S.images = []; S.combo = {}; S.title = "";
   S.kf = null; renderKf();
   $("ptr").placeholder = "Örn: Havuz başı, çıplak topraktan akşam ışıklarına dönüşüm";
   $("makeTitle").textContent = S.kind === "image" ? "Yeni kare" : "Yeni video";
