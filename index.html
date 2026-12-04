@@ -407,6 +407,7 @@ async function boot() {
   renderMe(); renderOpts(); renderImgs();
   go("make");
   loadJobs();
+  resumeDraft(S.me.draft);
 }
 
 function renderMe() {
@@ -503,23 +504,73 @@ function renderImgs() {
   });
 }
 
-// ------------------------------------------------ yönetmen
+// ------------------------------------------------ yönetmen (sunucuda arka planda hazırlanır)
+// Uygulamadan çıkılsa bile sunucu çalışmaya devam eder; geri dönünce sonuç burada olur.
+const DKEY = "vs_draft";
+const BTN0 = { btnDirect: $("btnDirect").innerHTML, btnNewScn: $("btnNewScn").innerHTML };
+function draftBusy(on, newScn) {
+  if (on) {
+    const b = newScn ? $("btnNewScn") : $("btnDirect");
+    b.innerHTML = '<span class="spin"></span> Hazırlanıyor';
+    $("btnDirect").disabled = true; $("btnNewScn").disabled = true;
+    $("btnGo").disabled = true; $("btnGo").innerHTML = '<span class="spin"></span> Prompt hazırlanıyor';
+    $("formErr").textContent = "";
+  } else {
+    for (const k in BTN0) { $(k).innerHTML = BTN0[k]; $(k).disabled = false; }
+    syncGo();
+  }
+}
+function applyDraft(d) {
+  const r = d.result || {};
+  $("dirBox").classList.remove("hidden");
+  $("dirTitle").textContent = r.title || "Prompt hazır";
+  $("dirNote").textContent = r.notes_tr || "İstersen aşağıdaki metni düzenleyebilirsin.";
+  $("pen").value = r.prompt_en || ""; S.combo = r.combo || {}; S.title = r.title || "";
+  if (d.input?.new_scenario && r.title && !$("ptr").value.trim()) $("ptr").value = r.title;
+  try { localStorage.setItem(DKEY + "_seen", d.id); } catch {}
+  syncGo(); tik(); setTimeout(() => $("dirBox").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+async function waitDraft(id, newScn) {
+  if (S.draftWait === id) return;
+  S.draftWait = id; draftBusy(true, newScn);
+  const t0 = Date.now();
+  while (S.draftWait === id && Date.now() - t0 < 200000) {
+    await new Promise((ok) => setTimeout(ok, 2000));
+    if (document.hidden) continue;                     // arka plandayken boşuna sorma
+    let d; try { d = await api("draft", { draft_id: id }); } catch { continue; }
+    if (d.status === "done") { S.draftWait = null; draftBusy(false); applyDraft(d); return; }
+    if (d.status === "failed") {
+      S.draftWait = null; draftBusy(false);
+      try { localStorage.setItem(DKEY + "_seen", id); } catch {}
+      $("formErr").textContent = "Prompt hazırlanamadı, tekrar dene."; return;
+    }
+  }
+  if (S.draftWait === id) { S.draftWait = null; draftBusy(false); $("formErr").textContent = "Prompt çok uzun sürdü, tekrar dene."; }
+}
 async function direct(newScn = false) {
   $("formErr").textContent = "";
   if (!$("ptr").value.trim() && !newScn) { $("formErr").textContent = S.pack ? "Ne istediğini yaz ya da Senaryo öner'e dokun." : "Önce ne istediğini yaz."; $("ptr").focus(); return; }
-  const b = newScn ? $("btnNewScn") : $("btnDirect"); const old = b.innerHTML;
-  b.innerHTML = '<span class="spin"></span> Hazırlanıyor'; b.disabled = true; $("btnGo").disabled = true; $("btnGo").innerHTML = '<span class="spin"></span>';
+  draftBusy(true, newScn);
   try {
     const r = await api("direct", { prompt_tr: $("ptr").value, pack_id: S.pack, kind: S.parent?.kind ?? S.kind, new_scenario: newScn, parent_job_id: S.parent?.id, images: S.images.map((i) => ({ role: i.role })) });
-    $("dirBox").classList.remove("hidden");
-    $("dirTitle").textContent = r.title || "Prompt hazır";
-    $("dirNote").textContent = r.notes_tr || "İstersen aşağıdaki metni düzenleyebilirsin.";
-    $("pen").value = r.prompt_en; S.combo = r.combo || {}; S.title = r.title || "";
-    if (newScn && r.title && !$("ptr").value.trim()) $("ptr").value = r.title;
-    tik(); setTimeout(() => $("dirBox").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  } catch (e) { $("formErr").textContent = hata(e); }
-  finally { b.innerHTML = old; b.disabled = false; syncGo(); }
+    try { localStorage.setItem(DKEY, r.draft_id); } catch {}
+    toast("Prompt hazırlanıyor. Uygulamadan çıksan da hazırlanmaya devam eder.", 3200);
+    waitDraft(r.draft_id, newScn);
+  } catch (e) { draftBusy(false); $("formErr").textContent = hata(e); }
 }
+// Açılışta ya da geri dönünce yarım kalan taslağı yakala.
+function resumeDraft(d) {
+  if (!d) return;
+  let seen = null; try { seen = localStorage.getItem(DKEY + "_seen"); } catch {}
+  if (seen === d.id) return;
+  if (d.status === "running") return waitDraft(d.id, !!d.input?.new_scenario);
+  if (d.status === "done" && !$("pen").value.trim()) applyDraft(d);
+}
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || !S.me) return;
+  try { S.me = await api("me"); renderMe(); resumeDraft(S.me.draft); } catch {}
+  S.jobs.filter((j) => j.status === "running").forEach((j) => { S.polling.delete(j.id); watch(j); });
+});
 $("btnDirect").onclick = () => direct(false);
 $("btnNewScn").onclick = () => direct(true);
 
