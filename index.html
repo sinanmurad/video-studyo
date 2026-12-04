@@ -293,9 +293,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
   </div>
   <div class="ext hidden" id="extBox">
     <h3>Kareler · ChatGPT</h3>
-    <p>Kareleri ChatGPT'de bedava üret, indir, buraya yükle. Video tek tuşla.</p>
-    <div class="extrow" id="extRowF"><button class="kfimg press" id="extImgF" aria-label="Son kareyi yükle">+</button><div class="kft"><b>1. Son kare</b><span>ChatGPT'de üret, indir, kutuya dokunup yükle</span><div class="extbtns"><button class="tool press" data-ext="gpt">ChatGPT'de aç</button><button class="tool press" data-ext="f">Kopyala</button></div></div></div>
-    <div class="extrow" id="extRowB"><button class="kfimg press" id="extImgB" aria-label="Önce karesini yükle">+</button><div class="kft"><b>2. Önce karesi</b><span>Aynı ChatGPT sohbetine yapıştır, indir, yükle</span><div class="extbtns"><button class="tool press" data-ext="b">Kopyala</button></div></div></div>
+    <p>Önce bitmiş bahçe, sonra aynı açıdan çıplak hali. Böylece iki kare birebir aynı kadrajda olur.</p>
+    <div class="extrow" id="extRowF"><button class="kfimg press" id="extImgF" aria-label="Son kareyi yükle">+</button><div class="kft"><b>1. Bitmiş bahçe</b><span>Videonun son karesi. ChatGPT'de üret, indir, kutuya dokunup yükle</span><div class="extbtns"><button class="tool press" data-ext="gpt">ChatGPT'de aç</button><button class="tool press" data-ext="f">Kopyala</button></div></div></div>
+    <div class="extrow" id="extRowB"><button class="kfimg press" id="extImgB" aria-label="Önce karesini yükle">+</button><div class="kft"><b>2. Çıplak toprak</b><span>Videonun ilk karesi. Aynı ChatGPT sohbetine yapıştır; bitmiş bahçeden aynı açıyla çıkarır</span><div class="extbtns"><button class="tool press" data-ext="b">Kopyala</button></div></div></div>
     <div class="extrow"><div class="kft"><b><i id="extVN" style="font-style:normal">3.</i> Video</b><span id="extVT">İki kare yüklenince alttaki butonla üret</span><div class="extbtns"><button class="tool press" data-ext="v">Flow için kopyala</button></div></div></div>
     <button class="kfskip press" id="extSkip">Karesiz, direkt video üret</button>
   </div>
@@ -519,7 +519,7 @@ function syncGo() {
   const verb = S.parent ? (S.parent.kind === "extend" ? "Devam ettir" : "Düzelt") : (S.kind === "image" && !S.parent) ? "Kare üret" : "Video üret";
   if (!has) { b.disabled = false; b.innerHTML = `Prompt'u hazırla`; b.dataset.mode = "direct"; return; }
   b.dataset.mode = "make";
-  if (extBekliyor()) { b.disabled = true; b.innerHTML = S.ext.last ? "Önce karesini yükle" : "Son kareyi yükle"; return; }
+  if (extBekliyor()) { b.disabled = true; b.innerHTML = S.ext.last ? "Çıplak toprak karesini yükle" : "Bitmiş bahçe karesini yükle"; return; }
   if (kfActive() && !(S.kf.final && S.kf.before)) { b.disabled = true; b.innerHTML = S.kf.final ? "Önce başlangıç karesi" : "Önce final karesi"; return; }
   b.disabled = S.cost == null;
   b.innerHTML = S.cost != null ? `${verb} <small>${S.cost} kredi</small>` : verb;
