@@ -150,11 +150,19 @@ function toast(t, ms = 2600) { const el = $("toast"); el.textContent = t; el.cla
 async function api(action, body = {}) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { show("login"); throw new Error("giris_gerekli"); }
-  const r = await fetch(`${SB_URL}/functions/v1/vs-api`, {
+  const istek = () => fetch(`${SB_URL}/functions/v1/vs-api`, {
     method: "POST",
     headers: { Authorization: `Bearer ${session.access_token}`, apikey: SB_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ action, ...body }),
   });
+  // Mobil ağda bağlantı koparsa ("Load failed") bir kez daha dene. Üretim (create) tekrarlanmaz: çift harcama olmasın.
+  let r;
+  try { r = await istek(); }
+  catch (e) {
+    if (action === "create") throw new Error("Bağlantı koptu. Üretimler listesini yenileyip kontrol et, sonra tekrar dene.");
+    await new Promise((ok) => setTimeout(ok, 1200));
+    try { r = await istek(); } catch { throw new Error("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene."); }
+  }
   const j = await r.json().catch(() => ({ error: "sunucu_cevap_vermedi" }));
   if (!r.ok || j?.error) throw new Error(j.error ?? r.status);
   return j;
