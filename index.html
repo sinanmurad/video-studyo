@@ -106,6 +106,15 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .promptcard textarea{width:100%;min-height:150px;border:0;border-radius:12px;background:var(--night);color:#d7dcea;
   font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
 .err{color:var(--warn);font-size:14px;margin:10px 2px 0}
+.kf{margin:16px 0 0;background:var(--dusk);border-radius:18px;padding:14px}
+.kf h3{margin:0 0 2px;font:700 18px var(--round)} .kf>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.kfrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:.5px solid var(--line)}
+.kfrow:first-of-type{border-top:0}
+.kfimg{flex:0 0 74px;height:132px;border-radius:12px;background:var(--night);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);font:700 20px var(--round)}
+.kfimg img{width:100%;height:100%;object-fit:cover}
+.kft{flex:1} .kft b{display:block;font:700 16px var(--round)} .kft span{display:block;color:var(--mute);font-size:13px;margin:2px 0 8px}
+.kft .tool:disabled{opacity:.4}
+.kfskip{display:block;margin:10px auto 0;color:var(--mute);font:600 13px var(--round);text-decoration:underline}
 
 .cta{position:fixed;left:14px;right:14px;bottom:calc(var(--tabh) + var(--sb) + 10px);z-index:15;
   display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:18px;
@@ -261,6 +270,14 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
     <h3 id="dirTitle">Prompt hazır</h3>
     <p id="dirNote"></p>
     <textarea id="pen" spellcheck="false"></textarea>
+  </div>
+  <div class="kf hidden" id="kfBox">
+    <h3>Önce kareler</h3>
+    <p>Finali para harcamadan önce gör. Beğendiğin kare videonun son karesi olur.</p>
+    <div class="kfrow"><div class="kfimg" id="kfImgF">1</div><div class="kft"><b>Final karesi</b><span>Akşam, ışıklar yanık, bitmiş bahçe</span><button class="tool press" id="kfBtnF"></button></div></div>
+    <div class="kfrow"><div class="kfimg" id="kfImgB">2</div><div class="kft"><b>Başlangıç karesi</b><span>Aynı açı, çıplak toprak, gündüz</span><button class="tool press" id="kfBtnB" disabled></button></div></div>
+    <div class="kfrow"><div class="kfimg">3</div><div class="kft"><b>Video</b><span id="kfVidTxt">İki kare hazır olunca alttaki butonla üret</span></div></div>
+    <button class="kfskip press" id="kfSkip">Kareleri atla, direkt video üret</button>
   </div>
   <div id="formErr" class="err"></div>
   <div id="liveBox"></div>
@@ -473,6 +490,7 @@ function syncGo() {
   const verb = S.parent ? (S.parent.kind === "extend" ? "Devam ettir" : "Düzelt") : (S.kind === "image" && !S.parent) ? "Kare üret" : "Video üret";
   if (!has) { b.disabled = false; b.innerHTML = `Prompt'u hazırla`; b.dataset.mode = "direct"; return; }
   b.dataset.mode = "make";
+  if (kfActive() && !(S.kf.final && S.kf.before)) { b.disabled = true; b.innerHTML = S.kf.final ? "Önce başlangıç karesi" : "Önce final karesi"; return; }
   b.disabled = S.cost == null;
   b.innerHTML = S.cost != null ? `${verb} <small>${S.cost} kredi</small>` : verb;
 }
@@ -528,6 +546,8 @@ function applyDraft(d) {
   $("pen").value = r.prompt_en || ""; S.combo = r.combo || {}; S.title = r.title || "";
   if (d.input?.new_scenario && r.title && !$("ptr").value.trim()) $("ptr").value = r.title;
   try { localStorage.setItem(DKEY + "_seen", d.id); } catch {}
+  S.kf = (r.final_image_prompt && r.before_image_prompt && !S.parent) ? { fp: r.final_image_prompt, bp: r.before_image_prompt, final: null, before: null, skip: false } : null;
+  renderKf();
   syncGo(); tik(); setTimeout(() => $("dirBox").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 }
 async function waitDraft(id, newScn) {
@@ -552,7 +572,7 @@ async function direct(newScn = false) {
   if (!$("ptr").value.trim() && !newScn) { $("formErr").textContent = S.pack ? "Ne istediğini yaz ya da Senaryo öner'e dokun." : "Önce ne istediğini yaz."; $("ptr").focus(); return; }
   draftBusy(true, newScn);
   try {
-    const r = await api("direct", { prompt_tr: $("ptr").value, pack_id: S.pack, kind: S.parent?.kind ?? S.kind, new_scenario: newScn, parent_job_id: S.parent?.id, images: S.images.map((i) => ({ role: i.role })) });
+    const r = await api("direct", { prompt_tr: $("ptr").value, pack_id: S.pack, kind: S.parent?.kind ?? S.kind, mode: (S.pack && !S.parent && S.kind === "video") ? "keyframes" : "text", new_scenario: newScn, parent_job_id: S.parent?.id, images: S.images.map((i) => ({ role: i.role })) });
     try { localStorage.setItem(DKEY, r.draft_id); } catch {}
     toast("Prompt hazırlanıyor. Uygulamadan çıksan da hazırlanmaya devam eder.", 3200);
     waitDraft(r.draft_id, newScn);
@@ -573,6 +593,47 @@ document.addEventListener("visibilitychange", async () => {
 });
 $("btnDirect").onclick = () => direct(false);
 $("btnNewScn").onclick = () => direct(true);
+
+// ------------------------------------------------ önce kareler (Bahçem)
+function imgCost() { const m = S.me?.models.find((x) => x.kind === "image"); return m?.price?.per_image != null ? Math.ceil(m.price.per_image * 1.05) : 8; }
+function kfActive() { return !!(S.kf && !S.kf.skip && !S.parent); }
+function renderKf() {
+  $("kfBox").classList.toggle("hidden", !kfActive());
+  if (!kfActive()) return;
+  const k = S.kf, c = imgCost();
+  $("kfImgF").innerHTML = k.final ? `<img src="${k.final.url}" alt="">` : "1";
+  $("kfImgB").innerHTML = k.before ? `<img src="${k.before.url}" alt="">` : "2";
+  $("kfBtnF").innerHTML = k.busy === "f" ? '<span class="spin"></span> Üretiliyor' : `${k.final ? "Yeniden üret" : "Üret"} · ${c} kredi`;
+  $("kfBtnB").innerHTML = k.busy === "b" ? '<span class="spin"></span> Üretiliyor' : `${k.before ? "Yeniden üret" : "Üret"} · ${c} kredi`;
+  $("kfBtnF").disabled = !!k.busy; $("kfBtnB").disabled = !!k.busy || !k.final;
+  $("kfVidTxt").textContent = k.final && k.before ? "Hazır. Alttaki butonla videoyu üret." : "İki kare hazır olunca alttaki butonla üret";
+}
+async function kfMake(which) {
+  const k = S.kf; if (!k || k.busy) return;
+  const imgModel = S.me.models.find((x) => x.kind === "image")?.id;
+  k.busy = which; renderKf(); $("formErr").textContent = "";
+  try {
+    const job = await api("create", {
+      kind: "image", model_id: imgModel, pack_id: S.pack, title: (S.title || "Kare") + (which === "f" ? " · final" : " · başlangıç"),
+      prompt_en: which === "f" ? k.fp : k.bp,
+      params: { aspect: S.asp, images: which === "b" ? [{ path: k.final.output_path, role: "ref" }] : [] },
+    });
+    if (which === "f") { k.final = job; k.before = null; } else k.before = job;
+    S.jobs.unshift(job); tik();
+    if (k.final && k.before) {
+      S.images = [{ path: k.before.output_path, role: "first", url: k.before.url }, { path: k.final.output_path, role: "last", url: k.final.url }];
+      if (S.dur > 10) S.dur = 10;
+      renderImgs(); renderOpts();
+    }
+    S.me = await api("me"); renderMe();
+  } catch (e) { $("formErr").textContent = hata(e); }
+  finally { k.busy = null; renderKf(); syncGo(); }
+}
+$("kfBtnF").onclick = () => kfMake("f");
+$("kfBtnB").onclick = () => kfMake("b");
+$("kfImgF").onclick = () => S.kf?.final && openViewer(S.kf.final);
+$("kfImgB").onclick = () => S.kf?.before && openViewer(S.kf.before);
+$("kfSkip").onclick = () => { if (S.kf) S.kf.skip = true; renderKf(); syncGo(); };
 
 // ------------------------------------------------ üret
 $("btnGo").onclick = () => {
@@ -608,6 +669,7 @@ async function uret() {
 function reset() {
   S.parent = null; $("parentBox").classList.add("hidden"); $("modeRow").classList.remove("hidden");
   $("ptr").value = ""; $("pen").value = ""; $("dirBox").classList.add("hidden"); S.images = []; S.combo = {}; S.title = "";
+  S.kf = null; renderKf();
   $("ptr").placeholder = "Örn: Havuz başı, çıplak topraktan akşam ışıklarına dönüşüm";
   $("makeTitle").textContent = S.kind === "image" ? "Yeni kare" : "Yeni video";
   $("makeSub").textContent = "Ne görmek istediğini anlat, gerisini stüdyo halleder.";
