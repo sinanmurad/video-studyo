@@ -587,32 +587,36 @@ function applyDraft(d) {
   renderKf(); renderExt(r);
   syncGo(); tik(); setTimeout(() => $("dirBox").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 }
-async function waitDraft(id, newScn) {
+async function waitDraft(id, newScn, tekrar = 0) {
   if (S.draftWait === id) return;
   S.draftWait = id; draftBusy(true, newScn);
-  const t0 = Date.now();
-  while (S.draftWait === id && Date.now() - t0 < 200000) {
+  let gecen = 0; // sadece ekran açıkken geçen süre sayılır
+  while (S.draftWait === id && gecen < 240000) {
     await new Promise((ok) => setTimeout(ok, 2000));
-    if (document.hidden) continue;                     // arka plandayken boşuna sorma
+    if (document.hidden) continue;                     // arka plandayken boşuna sorma, süre de saymaz
+    gecen += 2000;
     let d; try { d = await api("draft", { draft_id: id }); } catch { continue; }
     if (d.status === "done") { S.draftWait = null; draftBusy(false); applyDraft(d); return; }
     if (d.status === "failed") {
       S.draftWait = null; draftBusy(false);
       try { localStorage.setItem(DKEY + "_seen", id); } catch {}
+      // Model yoğunsa bir kez kendiliğinden tekrar dene.
+      if (!tekrar && /timeout|demand|overload|unavailable|503|429|504/i.test(d.error || "")) { toast("Model yoğun, tekrar deneniyor…"); return direct(newScn, 1); }
       $("formErr").textContent = "Prompt hazırlanamadı, tekrar dene."; return;
     }
   }
   if (S.draftWait === id) { S.draftWait = null; draftBusy(false); $("formErr").textContent = "Prompt çok uzun sürdü, tekrar dene."; }
 }
-async function direct(newScn = false) {
+async function direct(newScn = false, tekrar = 0) {
   $("formErr").textContent = "";
+  if (!$("ptr").value.trim() && !newScn && S.pack && !S.parent) newScn = true; // Bahçem açık ve kutu boşsa senaryo öner
   if (!$("ptr").value.trim() && !newScn) { $("formErr").textContent = S.pack ? "Ne istediğini yaz ya da Senaryo öner'e dokun." : "Önce ne istediğini yaz."; $("ptr").focus(); return; }
   draftBusy(true, newScn);
   try {
     const r = await api("direct", { prompt_tr: $("ptr").value, pack_id: S.pack, kind: S.parent?.kind ?? S.kind, mode: (S.pack && !S.parent && S.kind === "video") ? "keyframes" : "text", new_scenario: newScn, parent_job_id: S.parent?.id, images: S.images.map((i) => ({ role: i.role })) });
     try { localStorage.setItem(DKEY, r.draft_id); } catch {}
     toast("Prompt hazırlanıyor. Uygulamadan çıksan da hazırlanmaya devam eder.", 3200);
-    waitDraft(r.draft_id, newScn);
+    waitDraft(r.draft_id, newScn, tekrar);
   } catch (e) { draftBusy(false); $("formErr").textContent = hata(e); }
 }
 // Açılışta ya da geri dönünce yarım kalan taslağı yakala.
