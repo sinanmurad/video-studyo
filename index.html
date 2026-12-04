@@ -375,7 +375,7 @@ function renderJobs() {
         <button class="sm" data-a="extend" data-id="${j.id}">➕ Devam ettir</button>
         <button class="sm" data-a="edit" data-id="${j.id}">✏️ Düzelt</button>
         <button class="sm" data-a="last" data-id="${j.id}">🖼 Son kareyi al</button>`}
-        <a class="btn sm" href="${j.url}" download target="_blank">⬇︎</a></div>` : "";
+        <button class="sm" data-a="dl" data-id="${j.id}">⬇︎ Kaydet</button></div>` : "";
     return `<div class="job"><div class="row"><b class="sp">${esc(p.title || KT[j.kind])}</b><span class="st ${j.status}">${ST[j.status]}</span></div>
       <div class="muted">${KT[j.kind]} · ${j.model_id.replace("gemini-", "")}${p.resolution ? " · " + p.resolution : ""}${j.duration_s ? " · " + Math.round(j.duration_s) + " sn" : p.duration ? " · " + p.duration + " sn" : ""} · ${j.credits} kredi · ${new Date(j.created_at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
       ${j.error && j.status !== "completed" ? `<div class="err">${esc(j.error).slice(0, 200)}</div>` : ""}
@@ -406,6 +406,25 @@ async function act(a, j, btn) {
     S.images.push({ path: j.output_path, role: S.images.length ? "ref" : "first", url: URL.createObjectURL(blob) });
     S.kind = "video"; document.querySelectorAll("#kindSeg button").forEach((x) => x.classList.toggle("on", x.dataset.k === "video"));
     renderImgs(); toast("Kare eklendi."); window.scrollTo({ top: 0, behavior: "smooth" }); return;
+  }
+  if (a === "dl") {
+    // iPhone: paylaş menüsü → "Videoyu Kaydet" ile Fotoğraflar'a gider. Diğerleri: dosya olarak iner.
+    btn.disabled = true; const eski = btn.textContent; btn.innerHTML = '<span class="spin"></span>';
+    try {
+      const blob = await (await fetch(j.url)).blob();
+      const ext = j.kind === "image" ? "png" : "mp4";
+      const ad = `${(j.params?.title || "studyo").replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/ +/g, "-") || "studyo"}.${ext}`;
+      const file = new File([blob], ad, { type: blob.type || (ext === "mp4" ? "video/mp4" : "image/png") });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+      } else {
+        const u = URL.createObjectURL(file); const l = document.createElement("a");
+        l.href = u; l.download = ad; document.body.appendChild(l); l.click(); l.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 5000);
+      }
+    } catch (e) { if (e?.name !== "AbortError") toast("Kaydedilemedi: " + (e?.message ?? e)); }
+    finally { btn.disabled = false; btn.textContent = eski; }
+    return;
   }
   if (a === "last") {
     btn.disabled = true;
