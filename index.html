@@ -168,6 +168,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .vact{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11px var(--round);color:#c7cee0;min-width:56px}
 .vact svg{width:24px;height:24px}
 .vact.on{color:var(--lamp)}
+.vprompt .tool{font-family:var(--round)} .vprompt .tool.ok{background:#2f6b47}
 .vprompt{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 92px);max-height:40vh;overflow:auto;z-index:2;
   background:rgba(11,15,26,.88);border-radius:14px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;color:#d7dcea;-webkit-user-select:text;user-select:text}
 
@@ -744,7 +745,7 @@ async function uret() {
       prompt_en: $("pen").value.trim(), prompt_tr: $("ptr").value, pack_id: S.pack, combo: S.combo, title: S.title,
       parent_job_id: S.parent?.id,
       params: isImg ? { aspect: S.asp, images: S.images.map(({ path, role }) => ({ path, role })) }
-        : { resolution: S.res, duration: S.dur, aspect: S.asp, images: S.images.map(({ path, role }) => ({ path, role })) },
+        : { resolution: S.res, duration: S.dur, aspect: S.asp, images: S.images.map(({ path, role }) => ({ path, role })), ...(S.ext ? { kf_prompts: { f: S.ext.f, b: S.ext.b } } : {}) },
     });
     tik();
     S.jobs.unshift(job); watch(job); reset();
@@ -861,7 +862,10 @@ function openViewer(j) {
   VJ = j; tik();
   $("vTitle").textContent = j.params?.title || KT[j.kind];
   $("vMedia").innerHTML = j.kind === "image" ? `<img src="${j.url}" alt="">` : `<video src="${j.url}" playsinline autoplay loop controls></video>`;
-  $("vPrompt").textContent = j.prompt_en; $("vPrompt").classList.add("hidden");
+  const kp = j.params?.kf_prompts;
+  $("vPrompt").innerHTML = `<div class="extbtns" style="margin-bottom:10px">${kp ? '<button class="tool press" data-vc="f">Son kare</button><button class="tool press" data-vc="b">Önce karesi</button>' : ""}<button class="tool press" data-vc="v">${j.kind === "image" ? "Prompt'u" : "Video prompt'unu"} kopyala</button></div><div>${esc(j.prompt_en)}</div>`;
+  $("vPrompt").querySelectorAll("[data-vc]").forEach((b) => b.onclick = async (e) => { e.stopPropagation(); const t = b.dataset.vc === "v" ? j.prompt_en : kp?.[b.dataset.vc]; if (t && await kopyala(t)) { b.classList.add("ok"); toast("Kopyalandı"); tik(); } });
+  $("vPrompt").classList.add("hidden");
   const acts = j.kind === "image"
     ? [["up", "Beğen"], ["down", "Beğenme"], ["use", "Kare yap"], ["save", "Kaydet"]]
     : [["up", "Beğen"], ["down", "Beğenme"], ["ext", "Devam"], ["edit", "Düzelt"], ["frame", "Son kare"], ["save", "Kaydet"]];
